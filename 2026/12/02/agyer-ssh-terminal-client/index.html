@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: dark)"><meta name="generator" content="Hexo 7.3.0">
+
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon-next.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32-next.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16x16-next.png">
+  <link rel="mask-icon" href="/images/logo.svg" color="#222">
+
+<link rel="stylesheet" href="/css/main.css">
+
+
+
+<link rel="stylesheet" href="/lib/fontawesome/css/all.min.css">
+
+<script class="next-config" data-name="main" type="application/json">{"hostname":"lefo.me","root":"/","images":"/images","scheme":"Gemini","darkmode":true,"version":"8.29.1","exturl":false,"sidebar":{"position":"left","width_expanded":320,"width_dual_column":240,"display":"post","padding":18,"offset":12},"hljswrap":false,"codeblock":{"theme":{"light":"default","dark":"stackoverflow-dark"},"prism":{"light":"prism","dark":"prism-dark"},"copy_button":{"enable":true,"style":"flat"},"fold":{"enable":false,"height":500},"language":false},"bookmark":{"enable":false,"color":"#222","save":"auto"},"mediumzoom":true,"pangu":false,"comments":{"style":"tabs","active":null,"storage":true,"lazyload":true,"nav":null},"stickytabs":false,"motion":{"enable":false,"async":false,"duration":200,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"fadeInDown","post_body":"fadeInDown","coll_header":"fadeInLeft","sidebar":"fadeInUp"}},"prism":false,"i18n":{"placeholder":"搜索...","empty":"没有找到任何搜索结果：${query}","hits_time":"找到 ${hits} 个搜索结果（用时 ${time} 毫秒）","hits":"找到 ${hits} 个搜索结果"},"path":"/search.xml","localsearch":{"enable":true,"top_n_per_article":1,"unescape":false,"preload":false,"trigger":"auto"}}</script><script src="/js/config.js" defer></script>
+
+    <meta name="description" content="介绍开源的 Antigravity CLI（agy）原生集成客户端 Agyer：基于 Rust + GPUI 构建，解决 Antigravity GUI 不支持 macOS SSH 服务端与纯终端翻文件割裂的痛点，提供 OpenSSH 连接复用、双目录浏览、块复制与一键移除换行。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Agyer: 更顺手，mac上支持ssh远程的Antigravity CLI 集成客户端">
+<meta property="og:url" content="https://lefo.me/2026/12/02/agyer-ssh-terminal-client/">
+<meta property="og:site_name" content="lefo的菜鸡实录">
+<meta property="og:description" content="介绍开源的 Antigravity CLI（agy）原生集成客户端 Agyer：基于 Rust + GPUI 构建，解决 Antigravity GUI 不支持 macOS SSH 服务端与纯终端翻文件割裂的痛点，提供 OpenSSH 连接复用、双目录浏览、块复制与一键移除换行。">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-12-01T19:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-12T15:20:30.637Z">
+<meta property="article:author" content="lefo">
+<meta property="article:tag" content="Antigravity CLI">
+<meta property="article:tag" content="macOS">
+<meta property="article:tag" content="SSH">
+<meta property="article:tag" content="Rust">
+<meta property="article:tag" content="GPUI">
+<meta property="article:tag" content="效率工具">
+<meta property="article:tag" content="agyer">
+<meta name="twitter:card" content="summary">
+
+
+<link rel="canonical" href="https://lefo.me/2026/12/02/agyer-ssh-terminal-client/">
+
+
+<script class="next-config" data-name="page" type="application/json">{"sidebar":"","isHome":false,"isPost":true,"lang":"zh-CN","comments":true,"permalink":"https://lefo.me/2026/12/02/agyer-ssh-terminal-client/","path":"2026/12/02/agyer-ssh-terminal-client/","title":"Agyer: 更顺手，mac上支持ssh远程的Antigravity CLI 集成客户端"}</script>
+
+<script class="next-config" data-name="calendar" type="application/json">""</script>
+<title>Agyer: 更顺手，mac上支持ssh远程的Antigravity CLI 集成客户端 | lefo的菜鸡实录</title>
+  
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-9Q0ZFF3XCR"></script>
+  <script class="next-config" data-name="google_analytics" type="application/json">{"tracking_id":"G-9Q0ZFF3XCR","only_pageview":false,"measure_protocol_api_secret":null}</script>
+  <script src="/js/third-party/analytics/google-analytics.js" defer></script>
+
+
+
+
+
+
+
+
+  
+  <script src="/lib/medium-zoom/medium-zoom.min.js" defer></script>
+<script src="/js/utils.js" defer></script><script src="/js/sidebar.js" defer></script><script src="/js/next-boot.js" defer></script>
+
+  <script src="/lib/searchdb/search.js" defer></script>
+<script src="/js/third-party/search/local-search.js" defer></script>
+
+
+
+
+
+
+
+  
+
+
+
+
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6334086715606061"
+    crossorigin="anonymous"></script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "Agyer: 更顺手，mac上支持ssh远程的Antigravity CLI 集成客户端",
+  "description": "介绍开源的 Antigravity CLI（agy）原生集成客户端 Agyer：基于 Rust + GPUI 构建，解决 Antigravity GUI 不支持 macOS SSH 服务端与纯终端翻文件割裂的痛点，提供 OpenSSH 连接复用、双目录浏览、块复制与一键移除换行。",
+  "datePublished": "2026-12-01T19:00:00.000Z",
+  "dateModified": "2026-12-12T15:20:30.637Z",
+  "author": {
+    "@type": "Person",
+    "name": "lefo",
+    "url": "https://lefo.me"
+  },
+  "publisher": {
+    "@type": "Person",
+    "name": "lefo"
+  },
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://lefo.me/2026/12/02/agyer-ssh-terminal-client/"
+  },
+  "url": "https://lefo.me/2026/12/02/agyer-ssh-terminal-client/"
+}
+</script>
+
+  <noscript>
+    <link rel="stylesheet" href="/css/noscript.css">
+  </noscript>
+<link rel="alternate" href="/atom.xml" title="lefo的菜鸡实录" type="application/atom+xml">
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage">
+  <div class="headband"></div>
+
+  <main class="main">
+    <div class="column">
+      <header class="header" itemscope itemtype="http://schema.org/WPHeader"><div class="site-brand-container">
+  <div class="site-nav-search popup-trigger" aria-label="搜索" role="button">
+      <i class="fa fa-search fa-fw fa-lg"></i>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/" class="brand" rel="start">
+      <i class="logo-line"></i>
+      <p class="site-title">lefo的菜鸡实录</p>
+      <i class="logo-line"></i>
+    </a>
+      <p class="site-subtitle" itemprop="description">又是一个android开发</p>
+  </div>
+
+  <div class="site-nav-toggle" aria-label="切换导航栏" role="button">
+      <i class="fa fa-ellipsis fa-fw fa-lg"></i>
+  </div>
+</div>
+
+
+
+<nav class="site-nav">
+  <ul class="main-menu menu"><li class="menu-item menu-item-home"><a href="/" rel="section"><i class="fa fa-home fa-fw"></i>首页</a></li><li class="menu-item menu-item-about"><a href="/about/" rel="section"><i class="fa fa-user fa-fw"></i>关于</a></li><li class="menu-item menu-item-tags"><a href="/tags/" rel="section"><i class="fa fa-tags fa-fw"></i>标签</a></li><li class="menu-item menu-item-categories"><a href="/categories/" rel="section"><i class="fa fa-th fa-fw"></i>分类</a></li><li class="menu-item menu-item-archives"><a href="/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>归档</a></li>
+      <li class="menu-item menu-item-search">
+        <a role="button" class="popup-trigger"><i class="fa fa-search fa-fw"></i>搜索
+        </a>
+      </li>
+  </ul>
+</nav>
+
+
+
+  
+  <template id="search-popup-template"><div class="search-pop-overlay">
+    <div class="popup search-popup">
+      <div class="search-header">
+        <span class="search-icon">
+          <i class="fa fa-search"></i>
+        </span>
+        <div class="search-input-container">
+          <input autocomplete="off" autocapitalize="off" maxlength="80"
+                placeholder="搜索..." spellcheck="false"
+                type="search" class="search-input">
+        </div>
+        <span class="popup-btn-close" role="button">
+          <i class="fa fa-times-circle"></i>
+        </span>
+      </div>
+      <div class="search-result-container">
+        <div class="search-result-icon">
+          <i class="fa fa-spinner fa-pulse fa-5x"></i>
+        </div>
+      </div>
+    </div>
+  </div></template>
+
+</header>
+        
+  
+  <aside class="sidebar">
+<div class="sidebar-ad-card sidebar-ad-square">
+  <!-- blog侧（上方块） -->
+  <ins class="adsbygoogle"
+      style="display:inline-block;width:200px;height:200px"
+      data-ad-client="ca-pub-6334086715606061"
+      data-ad-slot="1986102848"></ins>
+  <script>
+      (adsbygoogle = window.adsbygoogle || []).push({});
+  </script>
+</div>
+
+    <div class="sidebar-inner sidebar-nav-active sidebar-toc-active">
+      <ul class="sidebar-nav">
+        <li class="sidebar-nav-toc">
+          文章目录
+        </li>
+        <li class="sidebar-nav-overview">
+          站点概览
+        </li>
+      </ul>
+
+      <div class="sidebar-panel-container">
+        <!--noindex-->
+        <div class="post-toc-wrap sidebar-panel">
+            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-2"><a class="nav-link" href="#%E8%83%8C%E6%99%AF%E4%B8%8E%E4%BB%8B%E7%BB%8D"><span class="nav-number">1.</span> <span class="nav-text">背景与介绍</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E6%8A%80%E6%9C%AF%E9%80%89%E5%9E%8B%EF%BC%9A%E4%B8%BA%E4%BB%80%E4%B9%88%E4%B8%8D%E7%94%A8-Electron"><span class="nav-number">2.</span> <span class="nav-text">技术选型：为什么不用 Electron</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E6%A0%B8%E5%BF%83%E5%81%9A%E4%BA%86%E4%BB%80%E4%B9%88"><span class="nav-number">3.</span> <span class="nav-text">核心做了什么</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%87%A0%E4%B8%AA%E8%A7%A3%E5%86%B3%E5%AE%9E%E9%99%85%E7%97%9B%E7%82%B9%E7%9A%84%E7%BB%86%E8%8A%82%E4%BC%98%E5%8C%96"><span class="nav-number">4.</span> <span class="nav-text">几个解决实际痛点的细节优化</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#1-%E4%B8%80%E9%94%AE%E7%A7%BB%E9%99%A4%E6%8D%A2%E8%A1%8C"><span class="nav-number">4.1.</span> <span class="nav-text">1. 一键移除换行</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#2-%E5%9D%97%E5%A4%8D%E5%88%B6"><span class="nav-number">4.2.</span> <span class="nav-text">2. 块复制</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-%E5%8F%8C%E7%9B%AE%E5%BD%95%E6%98%BE%E7%A4%BA%EF%BC%9A%E5%B7%A5%E7%A8%8B%E7%9B%AE%E5%BD%95-%E4%BC%9A%E8%AF%9D%E7%9B%AE%E5%BD%95"><span class="nav-number">4.3.</span> <span class="nav-text">3. 双目录显示：工程目录 + 会话目录</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#4-%E3%80%8C%E5%8D%95%E5%87%BB%E7%9C%8B%E4%B8%8A%E4%B8%8B%E6%96%87%EF%BC%8C%E5%8F%8C%E5%87%BB%E6%89%8D%E5%88%87%E6%8D%A2%E3%80%8D%E7%9A%84%E9%98%B2%E6%89%93%E6%96%AD%E4%BA%A4%E4%BA%92"><span class="nav-number">4.4.</span> <span class="nav-text">4. 「单击看上下文，双击才切换」的防打断交互</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#5-OpenSSH-ControlMaster-%E5%A4%8D%E7%94%A8%EF%BC%9A%E4%B8%80%E6%AC%A1%E8%AE%A4%E8%AF%81%EF%BC%8C%E5%85%A8%E7%A8%8B%E6%97%A0%E6%84%9F"><span class="nav-number">4.5.</span> <span class="nav-text">5. OpenSSH ControlMaster 复用：一次认证，全程无感</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%B0%BD%E9%87%8F%E6%97%A0%E5%85%A5%E4%BE%B5%E7%9A%84%E5%AE%9E%E7%8E%B0%E6%96%B9%E5%BC%8F"><span class="nav-number">5.</span> <span class="nav-text">尽量无入侵的实现方式</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%90%8E%E9%9D%A2%E5%8F%AF%E8%83%BD%E4%BC%9A%E5%81%9A%E7%9A%84%E4%BA%8B%E6%83%85"><span class="nav-number">6.</span> <span class="nav-text">后面可能会做的事情</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E9%A1%B9%E7%9B%AE%E5%9C%B0%E5%9D%80"><span class="nav-number">7.</span> <span class="nav-text">项目地址</span></a></li></ol></div>
+        </div>
+        <!--/noindex-->
+
+        <div class="site-overview-wrap sidebar-panel">
+          <div class="site-author animated" itemprop="author" itemscope itemtype="http://schema.org/Person">
+  <p class="site-author-name" itemprop="name">lefo</p>
+  <div class="site-description" itemprop="description">lefo.me，记录 Android、NDK、C++、Java、Kotlin、移动安全与逆向、Cocos2d-x 及开发工具折腾实战笔记。</div>
+</div>
+<div class="site-state-wrap animated">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+        <a href="/archives/">
+          <span class="site-state-item-count">48</span>
+          <span class="site-state-item-name">日志</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-categories">
+          <a href="/categories/">
+        <span class="site-state-item-count">15</span>
+        <span class="site-state-item-name">分类</span></a>
+      </div>
+      <div class="site-state-item site-state-tags">
+          <a href="/tags/">
+        <span class="site-state-item-count">45</span>
+        <span class="site-state-item-name">标签</span></a>
+      </div>
+  </nav>
+</div>
+
+
+        </div>
+      </div>
+    </div>
+
+    
+    <div class="sidebar-inner sidebar-blogroll">
+      <div class="links-of-blogroll animated">
+        <div class="links-of-blogroll-title"><i class="fa fa-globe fa-fw"></i>
+          链接
+        </div>
+        <ul class="links-of-blogroll-list">
+            <li class="links-of-blogroll-item">
+              <a href="https://mark.lefo.me/" title="https:&#x2F;&#x2F;mark.lefo.me&#x2F;" rel="noopener" target="_blank">常用站点</a>
+            </li>
+            <li class="links-of-blogroll-item">
+              <a href="http://www.niuquery.com/" title="http:&#x2F;&#x2F;www.niuquery.com&#x2F;" rel="noopener" target="_blank">20度</a>
+            </li>
+            <li class="links-of-blogroll-item">
+              <a href="/pages/pension" title="&#x2F;pages&#x2F;pension.html">在京退休</a>
+            </li>
+        </ul>
+      </div>
+    </div>
+  
+<div class="sidebar-ad-card sidebar-ad-tower">
+  <!-- 纵向大自适应（下高楼） -->
+  <ins class="adsbygoogle"
+      style="display:block"
+      data-ad-client="ca-pub-6334086715606061"
+      data-ad-slot="9682316267"
+      data-ad-format="auto"
+      data-full-width-responsive="true"></ins>
+  <script>
+      (adsbygoogle = window.adsbygoogle || []).push({});
+  </script>
+</div></aside>
+
+
+    </div>
+
+    <div class="main-inner post posts-expand">
+
+
+  
+
+
+<div class="post-block">
+  
+  
+
+  <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="zh-CN">
+    <link itemprop="mainEntityOfPage" href="https://lefo.me/2026/12/02/agyer-ssh-terminal-client/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/images/avatar.gif">
+      <meta itemprop="name" content="lefo">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="lefo的菜鸡实录">
+      <meta itemprop="description" content="lefo.me，记录 Android、NDK、C++、Java、Kotlin、移动安全与逆向、Cocos2d-x 及开发工具折腾实战笔记。">
+    </span>
+
+    <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
+      <meta itemprop="name" content="Agyer: 更顺手，mac上支持ssh远程的Antigravity CLI 集成客户端 | lefo的菜鸡实录">
+      <meta itemprop="description" content="介绍开源的 Antigravity CLI（agy）原生集成客户端 Agyer：基于 Rust + GPUI 构建，解决 Antigravity GUI 不支持 macOS SSH 服务端与纯终端翻文件割裂的痛点，提供 OpenSSH 连接复用、双目录浏览、块复制与一键移除换行。">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          Agyer: 更顺手，mac上支持ssh远程的Antigravity CLI 集成客户端
+        </h1>
+
+        <div class="post-meta-container">
+          <div class="post-meta">
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar"></i>
+      </span>
+      <span class="post-meta-item-text">发表于</span>
+
+      <time title="创建时间：2026-12-02 03:00:00" itemprop="dateCreated datePublished" datetime="2026-12-02T03:00:00+08:00">2026-12-02</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar-check"></i>
+      </span>
+      <span class="post-meta-item-text">更新于</span>
+      <time title="修改时间：2026-12-12 23:20:30" itemprop="dateModified" datetime="2026-12-12T23:20:30+08:00">2026-12-12</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-folder"></i>
+      </span>
+      <span class="post-meta-item-text">分类于</span>
+        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+          <a href="/categories/apple/" itemprop="url" rel="index"><span itemprop="name">apple</span></a>
+        </span>
+    </span>
+
+  
+</div>
+
+            <div class="post-description">介绍开源的 Antigravity CLI（agy）原生集成客户端 Agyer：基于 Rust + GPUI 构建，解决 Antigravity GUI 不支持 macOS SSH 服务端与纯终端翻文件割裂的痛点，提供 OpenSSH 连接复用、双目录浏览、块复制与一键移除换行。</div>
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody"><h2 id="背景与介绍"><a href="#背景与介绍" class="headerlink" title="背景与介绍"></a>背景与介绍</h2><p>家里有一台 Mac mini 一直当主力开发机跑在后台，但平时没接显示器；手头日常操作用的则是另一台 Intel 芯片的 Mac。</p>
+<p>在这种「一台无头主机 + 一台随身旧机」的组合下，远程干活其实挺拧巴的：</p>
+<ul>
+<li><strong>官方 GUI 的 SSH 远程连不上 Mac</strong>：Antigravity 的 GUI 版本虽然支持 SSH 远程开发，但服务端目前只支持 Linux，并不支持 macOS，所以没法直接拿 GUI 客户端去连家里这台 Mac mini。</li>
+<li><strong>开远程桌面太卡</strong>：不管是屏幕共享还是 VNC，在老 Intel 机器上拖动窗口、敲代码、滚页面都有明显的延迟和糊感，体验很差。</li>
+<li><strong>纯用 SSH 又太割裂</strong>：终端里跑命令、跑 <code>agy</code> 很顺畅，但一旦想顺手翻一下工程里的某个文件、看一份 Markdown 文档、或者对照目录结构找路径，光靠 <code>ls</code> &#x2F; <code>cat</code> &#x2F; <code>vim</code> 来回切就非常麻烦；再额外开一个 SFTP 工具又得两边同步路径。</li>
+</ul>
+<p>既然现有工具要么连不上、要么太重、要么太散，干脆自己撸一个轻量级的原生客户端 <strong>Agyer</strong>，把终端、主机切换、文件浏览和文档预览揉到一个窗口里。</p>
+<span id="more"></span>
+
+<hr>
+<h2 id="技术选型：为什么不用-Electron"><a href="#技术选型：为什么不用-Electron" class="headerlink" title="技术选型：为什么不用 Electron"></a>技术选型：为什么不用 Electron</h2><p>既然主力操作机是一台老 Intel 芯片的 Mac，我一开始就排除了 Electron 或 Web 套壳方案——本来就是嫌远程桌面和重型 IDE 太吃资源，再套个 Chromium 进来就本末倒置了。</p>
+<p>Agyer 直接用了纯 <strong>Rust + GPUI（Zed 开源的 Metal GPU 渲染框架）</strong>，终端核心基于 <code>alacritty_terminal</code> + <code>portable-pty</code>。好处很直接：启动快、内存占用低，支持真彩色和 macOS 原生中文输入法，在老 Intel Mac 上也能保持流畅。</p>
+<hr>
+<h2 id="核心做了什么"><a href="#核心做了什么" class="headerlink" title="核心做了什么"></a>核心做了什么</h2><p>整体采用三栏布局（主机与会话列表 &#x2F; 双目录文件树 &#x2F; 终端与只读预览区），把 SSH 远程开发里最高频的几个动作串成一条顺手的链路：</p>
+<ul>
+<li><strong>多主机选择</strong>：直接读取 <code>~/.ssh/config</code>，同时支持本机与多台 SSH 远程主机，随时切换工作环境，不用在多个终端标签和外置文件工具之间来回找窗口。</li>
+<li><strong>文件浏览与 Markdown 渲染</strong>：内置目录树和只读预览器，直接查看远程或本地的源码、图片和文档；针对日常高频阅读的 Markdown &#x2F; HTML 文件做了原生渲染（支持源码&#x2F;预览分屏），不用再在终端里硬啃纯文本。</li>
+<li><strong>终端内直接定位 SSH 服务器文件</strong>：支持识别终端输出里的 OSC 8 链接以及常见路径行号格式（如 <code>file:///...#L10-L20</code>、<code>src/main.rs:42</code>），按住 <code>Cmd+Click</code> 就能直接从 terminal 中定位并打开 SSH 服务器上对应的文件并跳到目标行，省去复制路径、切目录、再手动打开的一连串操作。</li>
+<li><strong>针对性打磨的复制能力</strong>：除了常规文本选择复制，还针对终端和文档场景专门做了块复制和去换行优化。</li>
+</ul>
+<hr>
+<h2 id="几个解决实际痛点的细节优化"><a href="#几个解决实际痛点的细节优化" class="headerlink" title="几个解决实际痛点的细节优化"></a>几个解决实际痛点的细节优化</h2><p>真正用起来之后，往往不是大功能决定体验，而是几个每天都会碰到几十次的小细节。</p>
+<h3 id="1-一键移除换行"><a href="#1-一键移除换行" class="headerlink" title="1. 一键移除换行"></a>1. 一键移除换行</h3><p>用过 iTerm 或其他终端的人应该都踩过这个坑：终端里如果有一段较长的文本、命令或日志，超过窗口宽度会自动折行；当你框选复制出来再粘贴到编辑器、浏览器或聊天框时，这些原本只是显示层的折行往往会变成真正的换行符，结果还得手动一行一行把换行删掉。</p>
+<p>Agyer 里直接加了<strong>一键移除换行</strong>的功能，复制长内容时可以顺手把多余的断行合并掉，粘出去就是完整的一段，省心很多。</p>
+<h3 id="2-块复制"><a href="#2-块复制" class="headerlink" title="2. 块复制"></a>2. 块复制</h3><p>在终端或文档里复制内容时，传统鼠标拖选经常会带进一堆不需要的东西——比如代码缩进、Markdown 语法前缀、或者多选了首尾的空白字符。</p>
+<p><strong>块复制</strong>就是为了解决这个问题：可以直接按内容块整体选中并复制，不再被代码缩进和 Markdown 语法缩进干扰，选中即所得，贴到别处基本不用二次排版。</p>
+<h3 id="3-双目录显示：工程目录-会话目录"><a href="#3-双目录显示：工程目录-会话目录" class="headerlink" title="3. 双目录显示：工程目录 + 会话目录"></a>3. 双目录显示：工程目录 + 会话目录</h3><p>日常配合 <code>agy</code> 干活时，手头经常同时关心两套目录：</p>
+<ul>
+<li><strong>工程目录</strong>：真正的代码仓库、配置文件和资源目录。</li>
+<li><strong>会话目录</strong>：当前会话产生的计划、分析笔记、产物文档等上下文文件（<code>brain/&lt;id&gt;</code>）。</li>
+</ul>
+<p>以前要么在终端里来回 <code>cd</code>，要么开两个窗口对照着看。Agyer 直接做成了<strong>双目录显示</strong>，把工程目录和会话目录放在同一个侧边视野里，翻代码和看会话记录互不打架。</p>
+<h3 id="4-「单击看上下文，双击才切换」的防打断交互"><a href="#4-「单击看上下文，双击才切换」的防打断交互" class="headerlink" title="4. 「单击看上下文，双击才切换」的防打断交互"></a>4. 「单击看上下文，双击才切换」的防打断交互</h3><p>用 AI CLI 时经常会遇到一种场景：当前终端里正在跑着一个耗时任务，此时突然想翻一下之前某个历史会话里的文档或代码目录。</p>
+<p>Agyer 把操作做了分层：<strong>单击</strong>左侧历史会话只会切换中间的双目录树供你查阅，完全不会打断右侧正在运行的终端；只有<strong>双击</strong>（带防误杀确认）才会真正切过去恢复该会话，或者直接 <code>Cmd+Click</code> 新开一个独立窗口。</p>
+<h3 id="5-OpenSSH-ControlMaster-复用：一次认证，全程无感"><a href="#5-OpenSSH-ControlMaster-复用：一次认证，全程无感" class="headerlink" title="5. OpenSSH ControlMaster 复用：一次认证，全程无感"></a>5. OpenSSH ControlMaster 复用：一次认证，全程无感</h3><p>如果终端、会话列表、远程文件树、远程图片预览各自起一条 SSH 连接，不仅慢，遇到密码登录、2FA 或跳板机（<code>ProxyJump</code>）时还会反复弹窗认证。</p>
+<p>Agyer 借助 OpenSSH 原生的 <strong>ControlMaster</strong> 连接复用机制：只要在终端里完成一次认证，后续拉取远程会话、浏览文件、加载远程图片、点击终端路径跳转全部复用同一条控制通道，既快又省事，也完全兼容现有的 SSH 配置。</p>
+<hr>
+<h2 id="尽量无入侵的实现方式"><a href="#尽量无入侵的实现方式" class="headerlink" title="尽量无入侵的实现方式"></a>尽量无入侵的实现方式</h2><p>在做这类围绕现有 CLI 工具的桌面客户端时，我比较在意的一点是<strong>不要过度入侵</strong>。</p>
+<p>在 Agyer 里，除了为了方便自动关联找到会话对应的工程目录而只读读取本地 db 之外，其余所有会话管理与交互能力（列会话、压缩、清理、恢复等）都直接调用普通的 <code>agy</code> 命令来实现，文件与终端则走标准的 SSH 通道。</p>
+<p>这样做的好处很现实：</p>
+<ul>
+<li><strong>安全，符合官方规范</strong>：只走公开 CLI 命令与只读文件访问，不修改内部状态、不碰凭证、不逆向私有协议；</li>
+<li><strong>不劫持、不魔改</strong>底层工具的原有行为，逻辑透明，出问题好排查；</li>
+<li><strong>维护成本低</strong>：底层 <code>agy</code> 日常升级时，客户端不容易跟着一起失效。</li>
+</ul>
+<hr>
+<h2 id="后面可能会做的事情"><a href="#后面可能会做的事情" class="headerlink" title="后面可能会做的事情"></a>后面可能会做的事情</h2><p>目前这个版本其实已经能稳稳满足我日常在无头 Mac mini 和 Intel Mac 之间干活的需求了，所以短期内不会为了堆功能而硬写。</p>
+<p>如果后面有空，或者日常使用中又遇到新的痒点，可能会陆续补上这几项：</p>
+<ul>
+<li><strong>拖拽 SCP 传文件</strong>：直接把本地文件拖进窗口就能传到远程主机的目标目录，省得每次手敲 <code>scp</code> 命令和路径。</li>
+<li><strong>更丰富的复制能力</strong>：比如复制代码时支持自动带上指定代码行号（甚至文件路径），贴给别人讨论或者让 AI 定位代码时会方便很多。</li>
+<li><strong>更丰富的渲染支持</strong>：在现有 Markdown 渲染的基础上，进一步支持流程图、时序图等常见图表的渲染。</li>
+</ul>
+<hr>
+<h2 id="项目地址"><a href="#项目地址" class="headerlink" title="项目地址"></a>项目地址</h2><p>代码已经开源在 GitHub：</p>
+<ul>
+<li><strong>GitHub</strong>：<a target="_blank" rel="noopener" href="https://github.com/lephones/agyer">https://github.com/lephones/agyer</a></li>
+</ul>
+<p>目前还处于早期迭代和自用打磨阶段，等整体稳定性再收一收，会发布 <strong>第 1 个 Release</strong> 供大家直接下载使用；如果等不及，也可以直接按仓库里的说明在 macOS 13+ 上用 Rust 本地编译体验。</p>
+
+    </div>
+
+    
+    
+    
+
+    <footer class="post-footer">
+          <div class="post-tags">
+              <a href="/tags/Antigravity-CLI/" rel="tag"># Antigravity CLI</a>
+              <a href="/tags/macOS/" rel="tag"># macOS</a>
+              <a href="/tags/SSH/" rel="tag"># SSH</a>
+              <a href="/tags/Rust/" rel="tag"># Rust</a>
+              <a href="/tags/GPUI/" rel="tag"># GPUI</a>
+              <a href="/tags/%E6%95%88%E7%8E%87%E5%B7%A5%E5%85%B7/" rel="tag"># 效率工具</a>
+              <a href="/tags/agyer/" rel="tag"># agyer</a>
+          </div>
+
+        
+
+          <div class="post-nav">
+            <div class="post-nav-item">
+                <a href="/2026/09/15/nx54-telnet-r013/" rel="prev" title="说说NX54 新Telnet">
+                  <i class="fa fa-angle-left"></i> 说说NX54 新Telnet
+                </a>
+            </div>
+            <div class="post-nav-item">
+            </div>
+          </div>
+    </footer>
+  </article>
+</div>
+
+
+
+
+
+
+</div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+
+  <div class="copyright">
+    &copy; 
+    <span itemprop="copyrightYear">2026</span>
+    <span class="with-love">
+      <i class="fa fa-heart"></i>
+    </span>
+    <span class="author" itemprop="copyrightHolder">lefo</span>
+  </div>
+  <div class="powered-by">由 <a href="https://hexo.io/" rel="noopener" target="_blank">Hexo</a> & <a href="https://theme-next.js.org/" rel="noopener" target="_blank">NexT.Gemini</a> 强力驱动
+  </div>
+
+    </div>
+  </footer>
+
+  
+  <div class="toggle sidebar-toggle" role="button">
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+  </div>
+  <div class="back-to-top" role="button" aria-label="返回顶部">
+    <i class="fa fa-arrow-up fa-lg"></i>
+    <span>0%</span>
+  </div>
+  <div class="reading-progress-bar"></div>
+
+<noscript>
+  <div class="noscript-warning">Theme NexT works best with JavaScript enabled</div>
+</noscript>
+
+</body>
+</html>

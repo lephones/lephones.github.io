@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: dark)"><meta name="generator" content="Hexo 7.3.0">
+
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon-next.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32-next.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16x16-next.png">
+  <link rel="mask-icon" href="/images/logo.svg" color="#222">
+
+<link rel="stylesheet" href="/css/main.css">
+
+
+
+<link rel="stylesheet" href="/lib/fontawesome/css/all.min.css">
+
+<script class="next-config" data-name="main" type="application/json">{"hostname":"lefo.me","root":"/","images":"/images","scheme":"Gemini","darkmode":true,"version":"8.29.1","exturl":false,"sidebar":{"position":"left","width_expanded":320,"width_dual_column":240,"display":"post","padding":18,"offset":12},"hljswrap":false,"codeblock":{"theme":{"light":"default","dark":"stackoverflow-dark"},"prism":{"light":"prism","dark":"prism-dark"},"copy_button":{"enable":true,"style":"flat"},"fold":{"enable":false,"height":500},"language":false},"bookmark":{"enable":false,"color":"#222","save":"auto"},"mediumzoom":true,"pangu":false,"comments":{"style":"tabs","active":null,"storage":true,"lazyload":true,"nav":null},"stickytabs":false,"motion":{"enable":false,"async":false,"duration":200,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"fadeInDown","post_body":"fadeInDown","coll_header":"fadeInLeft","sidebar":"fadeInUp"}},"prism":false,"i18n":{"placeholder":"搜索...","empty":"没有找到任何搜索结果：${query}","hits_time":"找到 ${hits} 个搜索结果（用时 ${time} 毫秒）","hits":"找到 ${hits} 个搜索结果"},"path":"/search.xml","localsearch":{"enable":true,"top_n_per_article":1,"unescape":false,"preload":false,"trigger":"auto"}}</script><script src="/js/config.js" defer></script>
+
+    <meta name="description" content="重学 Android Jetpack 组件库实用笔记，系统整理 Navigation、Lifecycle、ViewModel 等常用架构组件的核心特点与用法备忘。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="重学安卓之Jetpack">
+<meta property="og:url" content="https://lefo.me/2024/01/30/jetpack/">
+<meta property="og:site_name" content="lefo的菜鸡实录">
+<meta property="og:description" content="重学 Android Jetpack 组件库实用笔记，系统整理 Navigation、Lifecycle、ViewModel 等常用架构组件的核心特点与用法备忘。">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2024-01-30T14:07:12.000Z">
+<meta property="article:modified_time" content="2026-12-12T15:20:30.637Z">
+<meta property="article:author" content="lefo">
+<meta property="article:tag" content="android">
+<meta property="article:tag" content="重学android">
+<meta property="article:tag" content="Jetpack">
+<meta name="twitter:card" content="summary">
+
+
+<link rel="canonical" href="https://lefo.me/2024/01/30/jetpack/">
+
+
+<script class="next-config" data-name="page" type="application/json">{"sidebar":"","isHome":false,"isPost":true,"lang":"zh-CN","comments":true,"permalink":"https://lefo.me/2024/01/30/jetpack/","path":"2024/01/30/jetpack/","title":"重学安卓之Jetpack"}</script>
+
+<script class="next-config" data-name="calendar" type="application/json">""</script>
+<title>重学安卓之Jetpack | lefo的菜鸡实录</title>
+  
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-9Q0ZFF3XCR"></script>
+  <script class="next-config" data-name="google_analytics" type="application/json">{"tracking_id":"G-9Q0ZFF3XCR","only_pageview":false,"measure_protocol_api_secret":null}</script>
+  <script src="/js/third-party/analytics/google-analytics.js" defer></script>
+
+
+
+
+
+
+
+
+  
+  <script src="/lib/medium-zoom/medium-zoom.min.js" defer></script>
+<script src="/js/utils.js" defer></script><script src="/js/sidebar.js" defer></script><script src="/js/next-boot.js" defer></script>
+
+  <script src="/lib/searchdb/search.js" defer></script>
+<script src="/js/third-party/search/local-search.js" defer></script>
+
+
+
+
+
+
+
+  
+
+
+
+
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6334086715606061"
+    crossorigin="anonymous"></script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "重学安卓之Jetpack",
+  "description": "重学 Android Jetpack 组件库实用笔记，系统整理 Navigation、Lifecycle、ViewModel 等常用架构组件的核心特点与用法备忘。",
+  "datePublished": "2024-01-30T14:07:12.000Z",
+  "dateModified": "2026-12-12T15:20:30.637Z",
+  "author": {
+    "@type": "Person",
+    "name": "lefo",
+    "url": "https://lefo.me"
+  },
+  "publisher": {
+    "@type": "Person",
+    "name": "lefo"
+  },
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://lefo.me/2024/01/30/jetpack/"
+  },
+  "url": "https://lefo.me/2024/01/30/jetpack/"
+}
+</script>
+
+  <noscript>
+    <link rel="stylesheet" href="/css/noscript.css">
+  </noscript>
+<link rel="alternate" href="/atom.xml" title="lefo的菜鸡实录" type="application/atom+xml">
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage">
+  <div class="headband"></div>
+
+  <main class="main">
+    <div class="column">
+      <header class="header" itemscope itemtype="http://schema.org/WPHeader"><div class="site-brand-container">
+  <div class="site-nav-search popup-trigger" aria-label="搜索" role="button">
+      <i class="fa fa-search fa-fw fa-lg"></i>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/" class="brand" rel="start">
+      <i class="logo-line"></i>
+      <p class="site-title">lefo的菜鸡实录</p>
+      <i class="logo-line"></i>
+    </a>
+      <p class="site-subtitle" itemprop="description">又是一个android开发</p>
+  </div>
+
+  <div class="site-nav-toggle" aria-label="切换导航栏" role="button">
+      <i class="fa fa-ellipsis fa-fw fa-lg"></i>
+  </div>
+</div>
+
+
+
+<nav class="site-nav">
+  <ul class="main-menu menu"><li class="menu-item menu-item-home"><a href="/" rel="section"><i class="fa fa-home fa-fw"></i>首页</a></li><li class="menu-item menu-item-about"><a href="/about/" rel="section"><i class="fa fa-user fa-fw"></i>关于</a></li><li class="menu-item menu-item-tags"><a href="/tags/" rel="section"><i class="fa fa-tags fa-fw"></i>标签</a></li><li class="menu-item menu-item-categories"><a href="/categories/" rel="section"><i class="fa fa-th fa-fw"></i>分类</a></li><li class="menu-item menu-item-archives"><a href="/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>归档</a></li>
+      <li class="menu-item menu-item-search">
+        <a role="button" class="popup-trigger"><i class="fa fa-search fa-fw"></i>搜索
+        </a>
+      </li>
+  </ul>
+</nav>
+
+
+
+  
+  <template id="search-popup-template"><div class="search-pop-overlay">
+    <div class="popup search-popup">
+      <div class="search-header">
+        <span class="search-icon">
+          <i class="fa fa-search"></i>
+        </span>
+        <div class="search-input-container">
+          <input autocomplete="off" autocapitalize="off" maxlength="80"
+                placeholder="搜索..." spellcheck="false"
+                type="search" class="search-input">
+        </div>
+        <span class="popup-btn-close" role="button">
+          <i class="fa fa-times-circle"></i>
+        </span>
+      </div>
+      <div class="search-result-container">
+        <div class="search-result-icon">
+          <i class="fa fa-spinner fa-pulse fa-5x"></i>
+        </div>
+      </div>
+    </div>
+  </div></template>
+
+</header>
+        
+  
+  <aside class="sidebar">
+<div class="sidebar-ad-card sidebar-ad-square">
+  <!-- blog侧（上方块） -->
+  <ins class="adsbygoogle"
+      style="display:inline-block;width:200px;height:200px"
+      data-ad-client="ca-pub-6334086715606061"
+      data-ad-slot="1986102848"></ins>
+  <script>
+      (adsbygoogle = window.adsbygoogle || []).push({});
+  </script>
+</div>
+
+    <div class="sidebar-inner sidebar-nav-active sidebar-toc-active">
+      <ul class="sidebar-nav">
+        <li class="sidebar-nav-toc">
+          文章目录
+        </li>
+        <li class="sidebar-nav-overview">
+          站点概览
+        </li>
+      </ul>
+
+      <div class="sidebar-panel-container">
+        <!--noindex-->
+        <div class="post-toc-wrap sidebar-panel">
+            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%AF%BC%E8%AF%BB"><span class="nav-number">1.</span> <span class="nav-text">导读</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#Navigation-%E7%94%A8%E4%BA%8Efragment%E5%88%87%E6%8D%A2"><span class="nav-number">2.</span> <span class="nav-text">Navigation 用于fragment切换</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%BC%98%E7%82%B9"><span class="nav-number">2.1.</span> <span class="nav-text">优点</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%B8%BB%E8%A6%81%E7%BB%84%E4%BB%B6"><span class="nav-number">2.2.</span> <span class="nav-text">主要组件</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%93%8D%E4%BD%9C%E6%AD%A5%E9%AA%A4"><span class="nav-number">2.3.</span> <span class="nav-text">操作步骤:</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#safe-args%E4%BC%A0%E9%80%92%E5%8F%82%E6%95%B0"><span class="nav-number">2.4.</span> <span class="nav-text">safe args传递参数</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#NavigationUi"><span class="nav-number">2.5.</span> <span class="nav-text">NavigationUi</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#LifeCycle"><span class="nav-number">3.</span> <span class="nav-text">LifeCycle</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#LifecycleOwner%E5%92%8CLifecycleObserver"><span class="nav-number">3.1.</span> <span class="nav-text">LifecycleOwner和LifecycleObserver</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%8E%9F%E7%90%86"><span class="nav-number">3.2.</span> <span class="nav-text">原理</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#ViewModel"><span class="nav-number">4.</span> <span class="nav-text">ViewModel</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#LiveData"><span class="nav-number">5.</span> <span class="nav-text">LiveData</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#DataBinding"><span class="nav-number">6.</span> <span class="nav-text">DataBinding</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%9F%BA%E7%A1%80%E7%94%A8%E6%B3%95"><span class="nav-number">6.1.</span> <span class="nav-text">基础用法</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E8%87%AA%E5%AE%9A%E4%B9%89BindAdapter"><span class="nav-number">6.2.</span> <span class="nav-text">自定义BindAdapter</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#ViewBinding"><span class="nav-number">7.</span> <span class="nav-text">ViewBinding</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#Room"><span class="nav-number">8.</span> <span class="nav-text">Room</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#Paging"><span class="nav-number">9.</span> <span class="nav-text">Paging</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#WorkManager"><span class="nav-number">10.</span> <span class="nav-text">WorkManager</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#Hilt"><span class="nav-number">11.</span> <span class="nav-text">Hilt</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#DataStore"><span class="nav-number">12.</span> <span class="nav-text">DataStore</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#Preferences-DataStore"><span class="nav-number">12.1.</span> <span class="nav-text">Preferences DataStore</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#Proto-DataStore"><span class="nav-number">12.2.</span> <span class="nav-text">Proto DataStore</span></a></li></ol></li></ol></div>
+        </div>
+        <!--/noindex-->
+
+        <div class="site-overview-wrap sidebar-panel">
+          <div class="site-author animated" itemprop="author" itemscope itemtype="http://schema.org/Person">
+  <p class="site-author-name" itemprop="name">lefo</p>
+  <div class="site-description" itemprop="description">lefo.me，记录 Android、NDK、C++、Java、Kotlin、移动安全与逆向、Cocos2d-x 及开发工具折腾实战笔记。</div>
+</div>
+<div class="site-state-wrap animated">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+        <a href="/archives/">
+          <span class="site-state-item-count">48</span>
+          <span class="site-state-item-name">日志</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-categories">
+          <a href="/categories/">
+        <span class="site-state-item-count">15</span>
+        <span class="site-state-item-name">分类</span></a>
+      </div>
+      <div class="site-state-item site-state-tags">
+          <a href="/tags/">
+        <span class="site-state-item-count">45</span>
+        <span class="site-state-item-name">标签</span></a>
+      </div>
+  </nav>
+</div>
+
+
+        </div>
+      </div>
+    </div>
+
+    
+    <div class="sidebar-inner sidebar-blogroll">
+      <div class="links-of-blogroll animated">
+        <div class="links-of-blogroll-title"><i class="fa fa-globe fa-fw"></i>
+          链接
+        </div>
+        <ul class="links-of-blogroll-list">
+            <li class="links-of-blogroll-item">
+              <a href="https://mark.lefo.me/" title="https:&#x2F;&#x2F;mark.lefo.me&#x2F;" rel="noopener" target="_blank">常用站点</a>
+            </li>
+            <li class="links-of-blogroll-item">
+              <a href="http://www.niuquery.com/" title="http:&#x2F;&#x2F;www.niuquery.com&#x2F;" rel="noopener" target="_blank">20度</a>
+            </li>
+            <li class="links-of-blogroll-item">
+              <a href="/pages/pension" title="&#x2F;pages&#x2F;pension.html">在京退休</a>
+            </li>
+        </ul>
+      </div>
+    </div>
+  
+<div class="sidebar-ad-card sidebar-ad-tower">
+  <!-- 纵向大自适应（下高楼） -->
+  <ins class="adsbygoogle"
+      style="display:block"
+      data-ad-client="ca-pub-6334086715606061"
+      data-ad-slot="9682316267"
+      data-ad-format="auto"
+      data-full-width-responsive="true"></ins>
+  <script>
+      (adsbygoogle = window.adsbygoogle || []).push({});
+  </script>
+</div></aside>
+
+
+    </div>
+
+    <div class="main-inner post posts-expand">
+
+
+  
+
+
+<div class="post-block">
+  
+  
+
+  <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="zh-CN">
+    <link itemprop="mainEntityOfPage" href="https://lefo.me/2024/01/30/jetpack/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/images/avatar.gif">
+      <meta itemprop="name" content="lefo">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="lefo的菜鸡实录">
+      <meta itemprop="description" content="lefo.me，记录 Android、NDK、C++、Java、Kotlin、移动安全与逆向、Cocos2d-x 及开发工具折腾实战笔记。">
+    </span>
+
+    <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
+      <meta itemprop="name" content="重学安卓之Jetpack | lefo的菜鸡实录">
+      <meta itemprop="description" content="重学 Android Jetpack 组件库实用笔记，系统整理 Navigation、Lifecycle、ViewModel 等常用架构组件的核心特点与用法备忘。">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          重学安卓之Jetpack
+        </h1>
+
+        <div class="post-meta-container">
+          <div class="post-meta">
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar"></i>
+      </span>
+      <span class="post-meta-item-text">发表于</span>
+
+      <time title="创建时间：2024-01-30 22:07:12" itemprop="dateCreated datePublished" datetime="2024-01-30T22:07:12+08:00">2024-01-30</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar-check"></i>
+      </span>
+      <span class="post-meta-item-text">更新于</span>
+      <time title="修改时间：2026-12-12 23:20:30" itemprop="dateModified" datetime="2026-12-12T23:20:30+08:00">2026-12-12</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-folder"></i>
+      </span>
+      <span class="post-meta-item-text">分类于</span>
+        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+          <a href="/categories/android/" itemprop="url" rel="index"><span itemprop="name">android</span></a>
+        </span>
+    </span>
+
+  
+</div>
+
+            <div class="post-description">重学 Android Jetpack 组件库实用笔记，系统整理 Navigation、Lifecycle、ViewModel 等常用架构组件的核心特点与用法备忘。</div>
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody"><h2 id="导读"><a href="#导读" class="headerlink" title="导读"></a>导读</h2><p>jetpack当时还没来得及用，整个项目就被砍掉了，这两年一直没有接触，最近好多岗位都要求会jetpack，这两年逐渐用的人越来越多，重学Android赶紧简单了解一下，做了一点整理，都是皮毛，供自己查笔记用吧，如果有一些知识点需要增加备注，随时修改。</p>
+<h2 id="Navigation-用于fragment切换"><a href="#Navigation-用于fragment切换" class="headerlink" title="Navigation 用于fragment切换"></a>Navigation 用于fragment切换</h2><h3 id="优点"><a href="#优点" class="headerlink" title="优点"></a>优点</h3><ul>
+<li>可视化，可以as中可视化编辑</li>
+<li>通过destination和action完成页面的导航</li>
+<li>参数传递安全， safe args</li>
+<li>支持deeplink，支持创建PendingIntent<span id="more"></span>
+<pre class="line-numbers language-java" data-language="java"><code class="language-java"><span class="token comment">/**
+* 返回一个 PendingIntent
+*/</span>
+<span class="token keyword">private</span> <span class="token class-name">PendingIntent</span> <span class="token function">getPendingIntent</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">&#123;</span>
+
+    <span class="token keyword">return</span> <span class="token class-name">Navigation</span><span class="token punctuation">.</span><span class="token function">findNavController</span><span class="token punctuation">(</span><span class="token function">requireActivity</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">,</span> <span class="token class-name">R</span><span class="token punctuation">.</span>id<span class="token punctuation">.</span>button<span class="token punctuation">)</span>
+            <span class="token punctuation">.</span><span class="token function">createDeepLink</span><span class="token punctuation">(</span><span class="token punctuation">)</span>
+            <span class="token punctuation">.</span><span class="token function">setGraph</span><span class="token punctuation">(</span><span class="token class-name">R</span><span class="token punctuation">.</span>navigation<span class="token punctuation">.</span>my_nav_graph<span class="token punctuation">)</span>
+            <span class="token punctuation">.</span><span class="token function">setDestination</span><span class="token punctuation">(</span><span class="token class-name">R</span><span class="token punctuation">.</span>id<span class="token punctuation">.</span>detailFragment<span class="token punctuation">)</span>
+            <span class="token punctuation">.</span><span class="token function">createTaskStackBuilder</span><span class="token punctuation">(</span><span class="token punctuation">)</span>
+            <span class="token punctuation">.</span><span class="token function">getPendingIntent</span><span class="token punctuation">(</span><span class="token number">0</span><span class="token punctuation">,</span> <span class="token class-name">PendingIntent</span><span class="token punctuation">.</span><span class="token constant">FLAG_IMMUTABLE</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+<span class="token punctuation">&#125;</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></li>
+</ul>
+<h3 id="主要组件"><a href="#主要组件" class="headerlink" title="主要组件"></a>主要组件</h3><ol>
+<li>Graph xml资源文件，包含所有页面和页面间的关系</li>
+<li>Controller 用于完成Graph中的页面切换</li>
+<li>NavHostFragment 特殊fragment容器</li>
+<li>提供了NavigationUi控制各种bar的改变</li>
+</ol>
+<h3 id="操作步骤"><a href="#操作步骤" class="headerlink" title="操作步骤:"></a>操作步骤:</h3><ol>
+<li>新建Android Resource File中的Graph文件，Resource type为Navigation，会在navigation目录下生成一个xml</li>
+<li>将NavHostFragment添加到activity。&#96;&#96;，作为其它fragment的容器，defaultNaveHost&#x3D;true会自动处理返回键<pre class="line-numbers language-markup" data-language="markup"><code class="language-markup"><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>fragment</span> 
+    <span class="token attr-name"><span class="token namespace">android:</span>name</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>android.navigation. fragment .NavHostFragment<span class="token punctuation">"</span></span>
+    <span class="token attr-name"><span class="token namespace">app:</span>defaultNaveHost</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>true<span class="token punctuation">"</span></span> 
+    <span class="token attr-name"><span class="token namespace">app:</span>navGraph</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>@navigation/my_graph<span class="token punctuation">"</span></span> <span class="token punctuation">/></span></span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span></span></code></pre></li>
+<li>创建新的destination，其实就是将fragment添加到navigation，navigation会有一个startDesination</li>
+<li>建立action，在可视编辑里是将一个和另一个连起来，xml中为fragment含有一个action标签，指向另一个fragment。</li>
+<li>Navigation.findNavController(view).navigate(id)来完成导航</li>
+</ol>
+<h3 id="safe-args传递参数"><a href="#safe-args传递参数" class="headerlink" title="safe args传递参数"></a>safe args传递参数</h3><p>在fragment中添加参数</p>
+<pre class="line-numbers language-none"><code class="language-none">&#x2F;&#x2F; 添加插件
+apply plugin: &#39;androidx.navigation.safeargs&#39;
+
+&lt;fragment&gt;
+    &lt;action&#x2F;&gt;
+    &lt;argument 
+        android:name&#x3D;&quot;name&quot;
+        app:argType&#x3D;&quot;string&quot;
+        android:defaultValue&#x3D;&#39;&quot;lefo&quot;&#39;&#x2F;&gt;
+<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+<p>添加后，会生成对应的代码文件，就可以用Build创建对应的bundle了</p>
+<h3 id="NavigationUi"><a href="#NavigationUi" class="headerlink" title="NavigationUi"></a>NavigationUi</h3><p>NavigationUI 提供了一些静态方法来处理 顶部应用栏 &#x2F; 抽屉式导航栏 &#x2F; 底部导航栏中 的界面导航, 统一管理 Fragment 页面切换相关的UI改变<br>CollapsingToolbarlayout、Toolbar、ActionBar</p>
+<pre class="line-numbers language-java" data-language="java"><code class="language-java"><span class="token comment">// 1. 获取 NavController</span>
+navController <span class="token operator">=</span> <span class="token class-name">Navigation</span><span class="token punctuation">.</span><span class="token function">findNavController</span><span class="token punctuation">(</span><span class="token keyword">this</span><span class="token punctuation">,</span> <span class="token class-name">R</span><span class="token punctuation">.</span>id<span class="token punctuation">.</span>fragment<span class="token punctuation">)</span>
+
+<span class="token comment">// 2. 创建 AppBarConfiguration</span>
+appBarConfiguration <span class="token operator">=</span> <span class="token class-name">AppBarConfiguration<span class="token punctuation">.</span>Builder</span><span class="token punctuation">(</span>navController<span class="token punctuation">.</span>graph<span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">build</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token class-name">NavigationUI</span><span class="token punctuation">.</span><span class="token function">setupActionBarWithNavController</span><span class="token punctuation">(</span><span class="token keyword">this</span><span class="token punctuation">,</span>navController<span class="token punctuation">,</span>appBarConfiguration<span class="token punctuation">)</span><span class="token punctuation">;</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+
+<h2 id="LifeCycle"><a href="#LifeCycle" class="headerlink" title="LifeCycle"></a>LifeCycle</h2><h3 id="LifecycleOwner和LifecycleObserver"><a href="#LifecycleOwner和LifecycleObserver" class="headerlink" title="LifecycleOwner和LifecycleObserver"></a>LifecycleOwner和LifecycleObserver</h3><p>实现LifecyclerObserver接口，将要在具体生命周期执行的方法使用@OnLifecycleEvent注解</p>
+<pre class="line-numbers language-java" data-language="java"><code class="language-java"><span class="token annotation punctuation">@OnLifecycleEvent</span> <span class="token punctuation">(</span><span class="token class-name">Lifecycle<span class="token punctuation">.</span>Event</span><span class="token punctuation">.</span><span class="token constant">ONRESUME</span><span class="token punctuation">)</span> 
+<span class="token keyword">private</span> <span class="token keyword">void</span> onResumeEvent <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">&#123;</span>
+    <span class="token class-name">Log</span><span class="token punctuation">.</span>d <span class="token punctuation">(</span><span class="token constant">TAG</span><span class="token punctuation">,</span> <span class="token string">"onResumeEvent() "</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">&#125;</span>
+<span class="token comment">// ...</span>
+<span class="token comment">//在Activity中注册观察者</span>
+<span class="token function">getLifecycle</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">addObserver</span><span class="token punctuation">(</span>myObserver<span class="token punctuation">)</span><span class="token punctuation">;</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+<ul>
+<li>LifecycleService，使用方式等于Service</li>
+<li>ProcessLifecycleOwner 整个应用的生命周期 使用方法ProcessLifecycleOwner.get().getLifecycle()</li>
+<li>LifecycleRegistry类，管理mObserverMap维护state和event</li>
+</ul>
+<h3 id="原理"><a href="#原理" class="headerlink" title="原理"></a>原理</h3><p>通过在Activity中绑定一个空的fragment来实现监听Activity生命周期。</p>
+<h2 id="ViewModel"><a href="#ViewModel" class="headerlink" title="ViewModel"></a>ViewModel</h2><p>使用ViewModelProvider创建一个ViewModel</p>
+<pre class="line-numbers language-kotlin" data-language="kotlin"><code class="language-kotlin"><span class="token keyword">public</span> <span class="token keyword">constructor</span><span class="token punctuation">(</span>
+    owner<span class="token operator">:</span> ViewModelStoreOwner
+<span class="token punctuation">)</span> <span class="token operator">:</span> <span class="token keyword">this</span><span class="token punctuation">(</span>owner<span class="token punctuation">.</span>viewModelStore<span class="token punctuation">,</span> <span class="token function">defaultFactory</span><span class="token punctuation">(</span>owner<span class="token punctuation">)</span><span class="token punctuation">,</span> <span class="token function">defaultCreationExtras</span><span class="token punctuation">(</span>owner<span class="token punctuation">)</span><span class="token punctuation">)</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span></span></code></pre>
+
+<p>通常使用ViewModelProvider</p>
+<pre class="line-numbers language-kotlin" data-language="kotlin"><code class="language-kotlin"><span class="token keyword">class</span> <span class="token function">NoteViewModelFactory</span><span class="token punctuation">(</span><span class="token keyword">private</span> <span class="token keyword">val</span> repository<span class="token operator">:</span> NoteRepository<span class="token punctuation">)</span> <span class="token operator">:</span> ViewModelProvider<span class="token punctuation">.</span><span class="token function">Factory</span> <span class="token punctuation">&#123;</span>  
+	<span class="token keyword">override</span> <span class="token keyword">fun</span> <span class="token operator">&lt;</span>T <span class="token operator">:</span> ViewModel<span class="token operator">></span> <span class="token function">create</span><span class="token punctuation">(</span>modelClass<span class="token operator">:</span> Class<span class="token operator">&lt;</span>T<span class="token operator">></span><span class="token punctuation">)</span><span class="token operator">:</span> T <span class="token punctuation">&#123;</span>  
+		<span class="token keyword">if</span> <span class="token punctuation">(</span>modelClass<span class="token punctuation">.</span><span class="token function">isAssignableFrom</span><span class="token punctuation">(</span>NoteViewModel<span class="token operator">::</span><span class="token keyword">class</span><span class="token punctuation">.</span>java<span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token punctuation">&#123;</span>  
+			<span class="token annotation builtin">@Suppress</span><span class="token punctuation">(</span><span class="token string-literal singleline"><span class="token string">"UNCHECKED_CAST"</span></span><span class="token punctuation">)</span>  
+			<span class="token keyword">return</span> <span class="token function">NoteViewModel</span><span class="token punctuation">(</span>repository<span class="token punctuation">)</span> <span class="token keyword">as</span> T  
+		<span class="token punctuation">&#125;</span>  
+		<span class="token keyword">throw</span> <span class="token function">IllegalArgumentException</span><span class="token punctuation">(</span><span class="token string-literal singleline"><span class="token string">"Unknown ViewModel class"</span></span><span class="token punctuation">)</span>  
+	<span class="token punctuation">&#125;</span>  
+<span class="token punctuation">&#125;</span>
+
+<span class="token keyword">val</span> viewModel <span class="token operator">=</span> <span class="token function">ViewModelProvider</span><span class="token punctuation">(</span><span class="token keyword">this</span><span class="token punctuation">,</span> <span class="token function">NoteViewModelFactory</span><span class="token punctuation">(</span>repository<span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">[</span>NoteViewModel<span class="token operator">::</span><span class="token keyword">class</span><span class="token punctuation">.</span>java<span class="token punctuation">]</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+<p>基本原理如下</p>
+<ol>
+<li>ViewModelProvider接收参数ViewModelStoreOwner，参数的对象实现方法getViewModelStore</li>
+<li>ViewModelStore提供一个HashMap&lt;String,ViewModel&gt;</li>
+</ol>
+<p>为什么ViewModel在横竖屏切换时，不会被销毁，其实是因为ViewModel是保存在ViewModelStore中的，而在感知到Destory的生命周期时，会判断isChangingConfigurations，如果为否，才会进入getViewModelStore().clear();</p>
+<h2 id="LiveData"><a href="#LiveData" class="headerlink" title="LiveData"></a>LiveData</h2><p>LiveData的作用是ViewModel在数据发生变化时通知页面</p>
+<ul>
+<li>实际上就是一个观察者模式的数据容器，当数据改变时，通知UI刷新；</li>
+<li>能感知activity fragment组件生命周期，</li>
+<li>通常和viewModel一起使用，<code>LiveData&lt;T&gt;</code>作为ViewModel的一个成员变量</li>
+<li>liveData.observe()注册一个对数据的观察</li>
+<li>observeForever使用后一定要用removeObserver方法停止观察</li>
+</ul>
+<h2 id="DataBinding"><a href="#DataBinding" class="headerlink" title="DataBinding"></a>DataBinding</h2><h3 id="基础用法"><a href="#基础用法" class="headerlink" title="基础用法"></a>基础用法</h3><ul>
+<li>DataBinding结合ViewModel是常用的做法</li>
+<li>向include的二级页面传递数据</li>
+<li>BaseObservable和ObservableField支持多个控件互相绑定数据<pre class="line-numbers language-markup" data-language="markup"><code class="language-markup"><span class="token comment">&lt;!-- activity_main.xml --></span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>layout</span> <span class="token attr-name"><span class="token namespace">xmlns:</span>android</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>http://schemas.android.com/apk/res/android<span class="token punctuation">"</span></span>
+        <span class="token attr-name"><span class="token namespace">xmlns:</span>app</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>http://schemas.android.com/apk/res-auto<span class="token punctuation">"</span></span>
+        <span class="token attr-name"><span class="token namespace">xmlns:</span>tools</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>http://schemas.android.com/tools<span class="token punctuation">"</span></span><span class="token punctuation">></span></span>
+
+    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>data</span><span class="token punctuation">></span></span>
+        <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>variable</span>
+            <span class="token attr-name">name</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>user<span class="token punctuation">"</span></span>
+            <span class="token attr-name">type</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>com.example.User<span class="token punctuation">"</span></span> <span class="token punctuation">/></span></span>
+    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>data</span><span class="token punctuation">></span></span>
+
+    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>RelativeLayout</span>
+        <span class="token attr-name"><span class="token namespace">android:</span>layout_width</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>match_parent<span class="token punctuation">"</span></span>
+        <span class="token attr-name"><span class="token namespace">android:</span>layout_height</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>match_parent<span class="token punctuation">"</span></span>
+        <span class="token attr-name"><span class="token namespace">tools:</span>context</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>.MainActivity<span class="token punctuation">"</span></span><span class="token punctuation">></span></span>
+
+        <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>TextView</span>
+            <span class="token attr-name"><span class="token namespace">android:</span>layout_width</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>wrap_content<span class="token punctuation">"</span></span>
+            <span class="token attr-name"><span class="token namespace">android:</span>layout_height</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>wrap_content<span class="token punctuation">"</span></span>
+            <span class="token attr-name"><span class="token namespace">android:</span>text</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>@&#123;user.name&#125;<span class="token punctuation">"</span></span> <span class="token punctuation">/></span></span>
+
+        <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>Button</span>
+            <span class="token attr-name"><span class="token namespace">android:</span>layout_width</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>wrap_content<span class="token punctuation">"</span></span>
+            <span class="token attr-name"><span class="token namespace">android:</span>layout_height</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>wrap_content<span class="token punctuation">"</span></span>
+            <span class="token attr-name"><span class="token namespace">android:</span>text</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>Click<span class="token punctuation">"</span></span>
+            <span class="token attr-name"><span class="token namespace">android:</span>onClick</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>@&#123;() -> user.onButtonClick()&#125;<span class="token punctuation">"</span></span> <span class="token punctuation">/></span></span>
+
+    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>RelativeLayout</span><span class="token punctuation">></span></span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>layout</span><span class="token punctuation">></span></span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+<pre class="line-numbers language-java" data-language="java"><code class="language-java"><span class="token keyword">class</span> <span class="token class-name">MainActivity</span> <span class="token operator">:</span> <span class="token class-name">AppCompatActivity</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">&#123;</span>
+
+    override fun <span class="token function">onCreate</span><span class="token punctuation">(</span>savedInstanceState<span class="token operator">:</span> <span class="token class-name">Bundle</span><span class="token operator">?</span><span class="token punctuation">)</span> <span class="token punctuation">&#123;</span>
+        <span class="token keyword">super</span><span class="token punctuation">.</span><span class="token function">onCreate</span><span class="token punctuation">(</span>savedInstanceState<span class="token punctuation">)</span>
+
+        <span class="token comment">// 使用 DataBindingUtil 设置布局文件和数据绑定</span>
+        val binding<span class="token operator">:</span> <span class="token class-name">ActivityMainBinding</span> <span class="token operator">=</span> <span class="token class-name">DataBindingUtil</span><span class="token punctuation">.</span><span class="token function">setContentView</span><span class="token punctuation">(</span><span class="token keyword">this</span><span class="token punctuation">,</span> <span class="token class-name">R</span><span class="token punctuation">.</span>layout<span class="token punctuation">.</span>activity_main<span class="token punctuation">)</span>
+
+        <span class="token comment">// 创建 User 对象</span>
+        val user <span class="token operator">=</span> <span class="token class-name">User</span><span class="token punctuation">(</span><span class="token string">"John Doe"</span><span class="token punctuation">)</span>
+
+        <span class="token comment">// 将 User 对象绑定到布局中的 user 变量</span>
+        binding<span class="token punctuation">.</span>user <span class="token operator">=</span> user
+
+        <span class="token comment">// 设置点击事件</span>
+        binding<span class="token punctuation">.</span>button<span class="token punctuation">.</span>setOnClickListener <span class="token punctuation">&#123;</span>
+            user<span class="token punctuation">.</span><span class="token function">onButtonClick</span><span class="token punctuation">(</span><span class="token punctuation">)</span>
+        <span class="token punctuation">&#125;</span>
+    <span class="token punctuation">&#125;</span>
+<span class="token punctuation">&#125;</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+<pre class="line-numbers language-markup" data-language="markup"><code class="language-markup"><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>include</span> 
+    <span class="token attr-name">layout</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>@layout/layout2<span class="token punctuation">"</span></span>
+    <span class="token attr-name"><span class="token namespace">app:</span>user</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>@&#123;user&#125;<span class="token punctuation">"</span></span><span class="token punctuation">/></span></span>
+
+<span class="token comment">&lt;!--在2级页面这么写--></span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>data</span><span class="token punctuation">></span></span>
+    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>variable</span>
+        <span class="token attr-name">name</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>user<span class="token punctuation">"</span></span>
+        <span class="token attr-name">type</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>com.example.User<span class="token punctuation">"</span></span> <span class="token punctuation">/></span></span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></li>
+</ul>
+<h3 id="自定义BindAdapter"><a href="#自定义BindAdapter" class="headerlink" title="自定义BindAdapter"></a>自定义BindAdapter</h3><p>还可以增加一个参数作为旧值，但此时必须先写旧值</p>
+<pre class="line-numbers language-kotlin" data-language="kotlin"><code class="language-kotlin"><span class="token keyword">object</span> CustomBindingAdapters <span class="token punctuation">&#123;</span>
+
+    <span class="token annotation builtin">@BindingAdapter</span><span class="token punctuation">(</span><span class="token string-literal singleline"><span class="token string">"imageUrl"</span></span><span class="token punctuation">)</span>
+    <span class="token annotation builtin">@JvmStatic</span>
+    <span class="token keyword">fun</span> <span class="token function">loadImage</span><span class="token punctuation">(</span>imageView<span class="token operator">:</span> ImageView<span class="token punctuation">,</span> url<span class="token operator">:</span> String<span class="token operator">?</span><span class="token punctuation">)</span> <span class="token punctuation">&#123;</span>
+        <span class="token comment">// 使用 Glide 加载图片</span>
+        Glide<span class="token punctuation">.</span><span class="token function">with</span><span class="token punctuation">(</span>imageView<span class="token punctuation">.</span>context<span class="token punctuation">)</span>
+            <span class="token punctuation">.</span><span class="token function">load</span><span class="token punctuation">(</span>url<span class="token punctuation">)</span>
+            <span class="token punctuation">.</span><span class="token function">into</span><span class="token punctuation">(</span>imageView<span class="token punctuation">)</span>
+    <span class="token punctuation">&#125;</span>
+
+    <span class="token annotation builtin">@BindingAdapter</span><span class="token punctuation">(</span><span class="token string-literal singleline"><span class="token string">"visibility"</span></span><span class="token punctuation">)</span>
+    <span class="token annotation builtin">@JvmStatic</span>
+    <span class="token keyword">fun</span> <span class="token function">setVisibility</span><span class="token punctuation">(</span>view<span class="token operator">:</span> View<span class="token punctuation">,</span> isVisible<span class="token operator">:</span> Boolean<span class="token punctuation">)</span> <span class="token punctuation">&#123;</span>
+        <span class="token comment">// 设置 View 的可见性</span>
+        view<span class="token punctuation">.</span>visibility <span class="token operator">=</span> <span class="token keyword">if</span> <span class="token punctuation">(</span>isVisible<span class="token punctuation">)</span> View<span class="token punctuation">.</span>VISIBLE <span class="token keyword">else</span> View<span class="token punctuation">.</span>GONE
+    <span class="token punctuation">&#125;</span>
+<span class="token punctuation">&#125;</span>
+<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+<pre class="line-numbers language-markup" data-language="markup"><code class="language-markup"><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>ImageView</span>
+    <span class="token attr-name"><span class="token namespace">android:</span>id</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>@+id/imageView<span class="token punctuation">"</span></span>
+    <span class="token attr-name"><span class="token namespace">android:</span>layout_width</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>wrap_content<span class="token punctuation">"</span></span>
+    <span class="token attr-name"><span class="token namespace">android:</span>layout_height</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>wrap_content<span class="token punctuation">"</span></span>
+    <span class="token attr-name"><span class="token namespace">app:</span>imageUrl</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>@&#123;viewModel.imageUrl&#125;<span class="token punctuation">"</span></span> <span class="token punctuation">/></span></span>
+
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>View</span>
+    <span class="token attr-name"><span class="token namespace">android:</span>id</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>@+id/customView<span class="token punctuation">"</span></span>
+    <span class="token attr-name"><span class="token namespace">android:</span>layout_width</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>match_parent<span class="token punctuation">"</span></span>
+    <span class="token attr-name"><span class="token namespace">android:</span>layout_height</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>wrap_content<span class="token punctuation">"</span></span>
+    <span class="token attr-name"><span class="token namespace">app:</span>visibility</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>@&#123;viewModel.isVisible&#125;<span class="token punctuation">"</span></span> <span class="token punctuation">/></span></span>
+<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+<h2 id="ViewBinding"><a href="#ViewBinding" class="headerlink" title="ViewBinding"></a>ViewBinding</h2><p>减少findviewbyid，简单举例一下</p>
+<pre class="line-numbers language-kotlin" data-language="kotlin"><code class="language-kotlin"><span class="token comment">// 使用 View Binding</span>
+<span class="token keyword">val</span> binding <span class="token operator">=</span> ActivityMainBinding<span class="token punctuation">.</span><span class="token function">inflate</span><span class="token punctuation">(</span>layoutInflater<span class="token punctuation">)</span>
+<span class="token function">setContentView</span><span class="token punctuation">(</span>binding<span class="token punctuation">.</span>root<span class="token punctuation">)</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span></span></code></pre>
+
+<h2 id="Room"><a href="#Room" class="headerlink" title="Room"></a>Room</h2><pre class="line-numbers language-kotlin" data-language="kotlin"><code class="language-kotlin"><span class="token annotation builtin">@Entity</span><span class="token punctuation">(</span>tableName <span class="token operator">=</span> <span class="token string-literal singleline"><span class="token string">"user_table"</span></span><span class="token punctuation">)</span>
+<span class="token keyword">data</span> <span class="token keyword">class</span> <span class="token function">User</span><span class="token punctuation">(</span>
+    <span class="token annotation builtin">@PrimaryKey</span><span class="token punctuation">(</span>autoGenerate <span class="token operator">=</span> <span class="token boolean">true</span><span class="token punctuation">)</span>
+    <span class="token keyword">val</span> id<span class="token operator">:</span> Long <span class="token operator">=</span> <span class="token number">0</span><span class="token punctuation">,</span>
+    <span class="token keyword">val</span> name<span class="token operator">:</span> String<span class="token punctuation">,</span>
+    <span class="token keyword">val</span> email<span class="token operator">:</span> String
+<span class="token punctuation">)</span>
+
+<span class="token comment">// Dao</span>
+<span class="token annotation builtin">@Dao</span>
+<span class="token keyword">interface</span> UserDao <span class="token punctuation">&#123;</span>
+    <span class="token annotation builtin">@Query</span><span class="token punctuation">(</span><span class="token string-literal singleline"><span class="token string">"SELECT * FROM user_table"</span></span><span class="token punctuation">)</span>
+    <span class="token keyword">suspend</span> <span class="token keyword">fun</span> <span class="token function">getAllUsers</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token operator">:</span> List<span class="token operator">&lt;</span>User<span class="token operator">></span>
+
+    <span class="token annotation builtin">@Insert</span><span class="token punctuation">(</span>onConflict <span class="token operator">=</span> OnConflictStrategy<span class="token punctuation">.</span>REPLACE<span class="token punctuation">)</span>
+    <span class="token keyword">suspend</span> <span class="token keyword">fun</span> <span class="token function">insertUser</span><span class="token punctuation">(</span>user<span class="token operator">:</span> User<span class="token punctuation">)</span>
+<span class="token punctuation">&#125;</span>
+
+<span class="token comment">// @Database(entities = [User::class], version = 1, exportSchema = false)</span>
+<span class="token keyword">abstract</span> <span class="token keyword">class</span> AppDatabase <span class="token operator">:</span> <span class="token function">RoomDatabase</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">&#123;</span>
+    <span class="token keyword">abstract</span> <span class="token keyword">fun</span> <span class="token function">userDao</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token operator">:</span> UserDao
+<span class="token punctuation">&#125;</span>
+<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+<p>数据库，使用起来和之前的注解框架差不多，可以配合LiveData和ViewModel实现数据的刷新。</p>
+<pre class="line-numbers language-kotlin" data-language="kotlin"><code class="language-kotlin"><span class="token keyword">class</span> <span class="token function">UserRepository</span><span class="token punctuation">(</span><span class="token keyword">private</span> <span class="token keyword">val</span> userDao<span class="token operator">:</span> UserDao<span class="token punctuation">)</span> <span class="token punctuation">&#123;</span>
+    <span class="token keyword">suspend</span> <span class="token keyword">fun</span> <span class="token function">getUsersFromNetwork</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token operator">:</span> List<span class="token operator">&lt;</span>User<span class="token operator">></span> <span class="token punctuation">&#123;</span>
+        <span class="token comment">// 从网络获取数据的逻辑</span>
+        <span class="token keyword">val</span> networkData <span class="token operator">=</span> <span class="token comment">// ...</span>
+
+        <span class="token comment">// 将数据存储到数据库</span>
+        userDao<span class="token punctuation">.</span><span class="token function">insertUser</span><span class="token punctuation">(</span>networkData<span class="token punctuation">)</span>
+        
+        <span class="token keyword">return</span> networkData
+    <span class="token punctuation">&#125;</span>
+
+    <span class="token keyword">suspend</span> <span class="token keyword">fun</span> <span class="token function">getAllUsers</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token operator">:</span> List<span class="token operator">&lt;</span>User<span class="token operator">></span> <span class="token punctuation">&#123;</span>
+        <span class="token comment">// 从数据库获取数据的逻辑</span>
+        <span class="token keyword">return</span> userDao<span class="token punctuation">.</span><span class="token function">getAllUsers</span><span class="token punctuation">(</span><span class="token punctuation">)</span>
+    <span class="token punctuation">&#125;</span>
+<span class="token punctuation">&#125;</span>
+
+<span class="token comment">// ViewModel中使用Repository</span>
+<span class="token keyword">class</span> <span class="token function">MyViewModel</span><span class="token punctuation">(</span><span class="token keyword">private</span> <span class="token keyword">val</span> userRepository<span class="token operator">:</span> UserRepository<span class="token punctuation">)</span> <span class="token operator">:</span> <span class="token function">ViewModel</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">&#123;</span>
+    <span class="token keyword">private</span> <span class="token keyword">val</span> _users <span class="token operator">=</span> MutableLiveData<span class="token operator">&lt;</span>List<span class="token operator">&lt;</span>User<span class="token operator">></span><span class="token operator">></span><span class="token punctuation">(</span><span class="token punctuation">)</span>
+    <span class="token keyword">val</span> users<span class="token operator">:</span> LiveData<span class="token operator">&lt;</span>List<span class="token operator">&lt;</span>User<span class="token operator">></span><span class="token operator">></span> <span class="token keyword">get</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=</span> _users
+
+    <span class="token keyword">fun</span> <span class="token function">fetchData</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">&#123;</span>
+        viewModelScope<span class="token punctuation">.</span><span class="token function">launch</span> <span class="token punctuation">&#123;</span>
+            <span class="token comment">// 从网络获取数据并更新数据库</span>
+            userRepository<span class="token punctuation">.</span><span class="token function">getUsersFromNetwork</span><span class="token punctuation">(</span><span class="token punctuation">)</span>
+
+            <span class="token comment">// 从数据库获取数据并更新 LiveData</span>
+            _users<span class="token punctuation">.</span>value <span class="token operator">=</span> userRepository<span class="token punctuation">.</span><span class="token function">getAllUsers</span><span class="token punctuation">(</span><span class="token punctuation">)</span>
+        <span class="token punctuation">&#125;</span>
+    <span class="token punctuation">&#125;</span>
+<span class="token punctuation">&#125;</span>
+<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+
+<h2 id="Paging"><a href="#Paging" class="headerlink" title="Paging"></a>Paging</h2><p>Paging还是看官方文档更合适，网上搜的信息Paging2和Paging3内容混乱，这里我也不整理了，特别是使用RemoteMediator去同时接入 db + network 的方案。<br><strong>paging库3.0变化较大，放个<a href="%5Bhttps://developer.android.google.cn/topic/libraries/architecture/paging/v3-overview?hl=zh-cn%5D">官方链接</a></strong><br><strong><a target="_blank" rel="noopener" href="https://github.com/android/architecture-components-samples/blob/main/PagingWithNetworkSample/">官方DEMO</a></strong></p>
+<ol>
+<li>PagingDataAdapter，首先RecyclerView的Adapter需要继承这个类，此外，您也可以使用随附的 AsyncPagingDataDiffer 组件构建自己的自定义适配器</li>
+<li>Pager 基于 PagingSource 对象和 PagingConfig 配置对象来构造在响应式流中公开的 PagingData 实例。</li>
+<li>PagingSource，数据载入，有一个load方法需要实现</li>
+<li>PagingData 用于存放分页数据快照的容器。它会查询 PagingSource 对象并存储结果。</li>
+<li>RemoteMediator 处理分层数据源。</li>
+</ol>
+<blockquote>
+<p>Paging 2 中的 PageKeyedDataSource、PositionalDataSource 和 ItemKeyedDataSource 都合并到了 Paging 3 中的 PagingSource API 中。所有旧版 API 类中的加载方法都合并到了 PagingSource 中的单个 load() 方法中。这样可以减少代码重复，因为在旧版 API 类的实现中，各种加载方法之间的很多逻辑通常是相同的。<br>在 Paging 3 中，所有加载方法参数被一个 LoadParams 密封类替代，该类中包含了每个加载类型所对应的子类。如果需要区分 load() 方法中的加载类型，请检查传入了 LoadParams 的哪个子类：LoadParams.Refresh、LoadParams.Prepend 还是 LoadParams.Append。</p>
+</blockquote>
+<ol>
+<li><del>BoundaryCallback</del>弃用了，使用RemoteMediator。在分页数据耗尽时，Paging 库会触发 RemoteMediator 以从网络源加载新数据。RemoteMediator 会将新数据存储在本地数据库中，因此无需在 ViewModel 中使用内存缓存。最后，PagingSource 会使自身失效，而 Pager 会创建一个新实例以从数据库中加载新数据。</li>
+</ol>
+<pre class="line-numbers language-kotlin" data-language="kotlin"><code class="language-kotlin"><span class="token annotation builtin">@OptIn</span><span class="token punctuation">(</span>ExperimentalPagingApi<span class="token operator">::</span><span class="token keyword">class</span><span class="token punctuation">)</span>
+<span class="token keyword">class</span> <span class="token function">ExampleRemoteMediator</span><span class="token punctuation">(</span>
+  <span class="token keyword">private</span> <span class="token keyword">val</span> query<span class="token operator">:</span> String<span class="token punctuation">,</span>
+  <span class="token keyword">private</span> <span class="token keyword">val</span> database<span class="token operator">:</span> RoomDb<span class="token punctuation">,</span>
+  <span class="token keyword">private</span> <span class="token keyword">val</span> networkService<span class="token operator">:</span> ExampleBackendService
+<span class="token punctuation">)</span> <span class="token operator">:</span> RemoteMediator<span class="token operator">&lt;</span>Int<span class="token punctuation">,</span> User<span class="token operator">></span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">&#123;</span>
+  <span class="token keyword">val</span> userDao <span class="token operator">=</span> database<span class="token punctuation">.</span><span class="token function">userDao</span><span class="token punctuation">(</span><span class="token punctuation">)</span>
+
+  <span class="token keyword">override</span> <span class="token keyword">suspend</span> <span class="token keyword">fun</span> <span class="token function">load</span><span class="token punctuation">(</span>
+    loadType<span class="token operator">:</span> LoadType<span class="token punctuation">,</span>
+    state<span class="token operator">:</span> PagingState<span class="token operator">&lt;</span>Int<span class="token punctuation">,</span> User<span class="token operator">></span>
+  <span class="token punctuation">)</span><span class="token operator">:</span> MediatorResult <span class="token punctuation">&#123;</span>
+    <span class="token comment">// ...</span>
+  <span class="token punctuation">&#125;</span>
+<span class="token punctuation">&#125;</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+
+<h2 id="WorkManager"><a href="#WorkManager" class="headerlink" title="WorkManager"></a>WorkManager</h2><p>最低兼容api 14，在api 23以上使用JobScheduler，在api 23以下使用AlarmManager</p>
+<ol>
+<li>创建Worker<pre class="line-numbers language-kotlin" data-language="kotlin"><code class="language-kotlin"><span class="token keyword">class</span> <span class="token function">MyWorker</span><span class="token punctuation">(</span>context<span class="token operator">:</span> Context<span class="token punctuation">,</span> workerParams<span class="token operator">:</span> WorkerParameters<span class="token punctuation">)</span> <span class="token operator">:</span> <span class="token function">Worker</span><span class="token punctuation">(</span>context<span class="token punctuation">,</span> workerParams<span class="token punctuation">)</span> <span class="token punctuation">&#123;</span>
+
+    <span class="token keyword">override</span> <span class="token keyword">fun</span> <span class="token function">doWork</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token operator">:</span> Result <span class="token punctuation">&#123;</span>
+        <span class="token comment">// 后台任务逻辑</span>
+        Timber<span class="token punctuation">.</span><span class="token function">d</span><span class="token punctuation">(</span><span class="token string-literal singleline"><span class="token string">"Performing long running task in MyWorker"</span></span><span class="token punctuation">)</span>
+
+        <span class="token comment">// 返回任务执行结果</span>
+        <span class="token keyword">return</span> Result<span class="token punctuation">.</span><span class="token function">success</span><span class="token punctuation">(</span><span class="token punctuation">)</span>
+    <span class="token punctuation">&#125;</span>
+<span class="token punctuation">&#125;</span>
+<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></li>
+<li>设置约束条件<pre class="line-numbers language-none"><code class="language-none">import androidx.work.Constraints
+import androidx.work.NetworkType
+
+val constraints &#x3D; Constraints.Builder()
+    .setRequiredNetworkType(NetworkType.CONNECTED)
+    .setRequiresCharging(true)
+    .build()<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></li>
+<li>创建请求<pre class="line-numbers language-kotlin" data-language="kotlin"><code class="language-kotlin"><span class="token comment">// 一次性工作请求</span>
+<span class="token keyword">val</span> oneTimeRequest <span class="token operator">=</span> OneTimeWorkRequest<span class="token punctuation">.</span><span class="token function">Builder</span><span class="token punctuation">(</span>MyWorker<span class="token operator">::</span><span class="token keyword">class</span><span class="token punctuation">.</span>java<span class="token punctuation">)</span>
+    <span class="token punctuation">.</span><span class="token function">setConstraints</span><span class="token punctuation">(</span>constraints<span class="token punctuation">)</span>
+    <span class="token punctuation">.</span><span class="token function">build</span><span class="token punctuation">(</span><span class="token punctuation">)</span>
+
+<span class="token comment">// 周期性工作请求</span>
+<span class="token keyword">val</span> periodicRequest <span class="token operator">=</span> PeriodicWorkRequest<span class="token punctuation">.</span><span class="token function">Builder</span><span class="token punctuation">(</span>MyWorker<span class="token operator">::</span><span class="token keyword">class</span><span class="token punctuation">.</span>java<span class="token punctuation">,</span> <span class="token number">24</span><span class="token punctuation">,</span> TimeUnit<span class="token punctuation">.</span>HOURS<span class="token punctuation">)</span>
+    <span class="token punctuation">.</span><span class="token function">setConstraints</span><span class="token punctuation">(</span>constraints<span class="token punctuation">)</span>
+    <span class="token punctuation">.</span><span class="token function">build</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></li>
+<li>加入队列<pre class="line-numbers language-none"><code class="language-none">&#x2F;&#x2F; 将一次性工作请求加入队列
+WorkManager.getInstance(context).enqueue(oneTimeRequest)
+
+&#x2F;&#x2F; 将周期性工作请求加入队列
+WorkManager.getInstance(context).enqueue(periodicRequest)<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+WorkManager还支持链式任务，观察任务状态，传递参数。</li>
+</ol>
+<ul>
+<li>链式: 在加入队列时使用beginWith(oneTimeRequest).then(periodicRequest)，还可以combine…then…</li>
+<li>观察任务状态: WorkManager.getWorkInfosXXX，可以通过tag,id,worker对象查看任务状态，还能获取对应的LiveData，通过LiveData就能在任务状态变化时收到通知</li>
+<li>传参: Data类</li>
+</ul>
+<h2 id="Hilt"><a href="#Hilt" class="headerlink" title="Hilt"></a>Hilt</h2><pre class="line-numbers language-none"><code class="language-none">&#x2F;&#x2F; 在应用模块的 build.gradle 文件中
+implementation &quot;com.google.dagger:hilt-android:2.38.1&quot;
+kapt &quot;com.google.dagger:hilt-android-compiler:2.38.1&quot;
+
+&#x2F;&#x2F; 如果使用了ViewModel，还需要添加以下依赖
+implementation &quot;androidx.hilt:hilt-lifecycle-viewmodel:1.0.0-alpha03&quot;
+kapt &quot;androidx.hilt:hilt-compiler:1.0.0-alpha03&quot;<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+<ol>
+<li>在 Application 类中启用 Hilt： 在你的 Application 类中使用 @HiltAndroidApp 注解启用 Hilt。<pre class="line-numbers language-none"><code class="language-none">@HiltAndroidApp
+class MyApplication : Application()<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span></span></code></pre></li>
+<li>配置依赖注入： 使用 @Inject 注解标记需要注入的依赖，同时使用 @HiltViewModel 注解标记需要注入的 ViewModel。<pre class="line-numbers language-none"><code class="language-none">class MyRepository @Inject constructor() &#123;
+    &#x2F;&#x2F; ...
+&#125;
+
+@HiltViewModel
+class MyViewModel @Inject constructor(private val repository: MyRepository) : ViewModel() &#123;
+    &#x2F;&#x2F; ...
+&#125;<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></li>
+<li>在 Activity 或 Fragment 中使用 Hilt 注入： 在需要注入依赖的 Activity 或 Fragment 中，使用 @AndroidEntryPoint 注解启用 Hilt，并使用 @Inject 注解标记需要注入的字段。<pre class="line-numbers language-none"><code class="language-none">@AndroidEntryPoint
+class MyActivity : AppCompatActivity() &#123;
+
+    @Inject
+    lateinit var viewModel: MyViewModel
+
+    &#x2F;&#x2F; ...
+&#125;<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></li>
+<li>在 Module 中配置依赖： 如果需要自定义依赖注入的配置，可以创建一个 Dagger Module，并在其上使用 @InstallIn 注解指定作用范围。</li>
+</ol>
+<pre class="line-numbers language-none"><code class="language-none">@Module
+@InstallIn(ApplicationComponent::class)
+object MyModule &#123;
+
+    @Provides
+    fun provideMyRepository(): MyRepository &#123;
+        return MyRepository()
+    &#125;
+&#125;<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+
+<h2 id="DataStore"><a href="#DataStore" class="headerlink" title="DataStore"></a>DataStore</h2><ul>
+<li>用于存储较小的数据集，分为Preferences DataStore和Proto DataStore，可以代替SP，可以轻松迁移数据。</li>
+<li><a target="_blank" rel="noopener" href="https://developer.android.com/topic/libraries/architecture/datastore?hl=zh-cn">官方介绍</a></li>
+</ul>
+<h3 id="Preferences-DataStore"><a href="#Preferences-DataStore" class="headerlink" title="Preferences DataStore"></a>Preferences DataStore</h3><ul>
+<li>读取用flow</li>
+<li>写入用edit<pre class="line-numbers language-kotlin" data-language="kotlin"><code class="language-kotlin"><span class="token comment">// 创建dataStore context.createDataStore</span>
+<span class="token comment">// 使用委托创建dataStore</span>
+<span class="token keyword">private</span> <span class="token keyword">const</span> <span class="token keyword">val</span> USER_PREFERENCES_NAME <span class="token operator">=</span> <span class="token string-literal singleline"><span class="token string">"user_preferences"</span></span>
+
+<span class="token keyword">private</span> <span class="token keyword">val</span> Context<span class="token punctuation">.</span>dataStore <span class="token keyword">by</span> <span class="token function">preferencesDataStore</span><span class="token punctuation">(</span>
+    name <span class="token operator">=</span> USER_PREFERENCES_NAME<span class="token punctuation">,</span>
+    produceMigrations <span class="token operator">=</span> <span class="token punctuation">&#123;</span> context <span class="token operator">-></span>
+        <span class="token comment">// Since we're migrating from SharedPreferences, add a migration based on the</span>
+        <span class="token comment">// SharedPreferences name</span>
+        <span class="token function">listOf</span><span class="token punctuation">(</span><span class="token function">SharedPreferencesMigration</span><span class="token punctuation">(</span>context<span class="token punctuation">,</span> USER_PREFERENCES_NAME<span class="token punctuation">)</span><span class="token punctuation">)</span>
+    <span class="token punctuation">&#125;</span>
+<span class="token punctuation">)</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></li>
+</ul>
+<p>当 DataStore 从文件读取数据时，如果读取数据期间出现错误，系统会抛出 IOExceptions。我们可以通过以下方式处理这些事务：在 map() 之前使用 catch() Flow 运算符，并且在抛出的异常是 IOException 时发出 emptyPreferences()。如果出现其他类型的异常，最好重新抛出该异常。</p>
+<pre class="line-numbers language-kotlin" data-language="kotlin"><code class="language-kotlin"><span class="token keyword">val</span> userPreferencesFlow<span class="token operator">:</span> Flow<span class="token operator">&lt;</span>UserPreferences<span class="token operator">></span> <span class="token operator">=</span> dataStore<span class="token punctuation">.</span>data
+    <span class="token punctuation">.</span><span class="token function">catch</span> <span class="token punctuation">&#123;</span> exception <span class="token operator">-></span>
+        <span class="token comment">// dataStore.data throws an IOException when an error is encountered when reading data</span>
+        <span class="token keyword">if</span> <span class="token punctuation">(</span>exception <span class="token keyword">is</span> IOException<span class="token punctuation">)</span> <span class="token punctuation">&#123;</span>
+            <span class="token function">emit</span><span class="token punctuation">(</span><span class="token function">emptyPreferences</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
+        <span class="token punctuation">&#125;</span> <span class="token keyword">else</span> <span class="token punctuation">&#123;</span>
+            <span class="token keyword">throw</span> exception
+        <span class="token punctuation">&#125;</span>
+    <span class="token punctuation">&#125;</span><span class="token punctuation">.</span><span class="token function">map</span> <span class="token punctuation">&#123;</span> preferences <span class="token operator">-></span>
+        <span class="token comment">// Get our show completed value, defaulting to false if not set:</span>
+        <span class="token keyword">val</span> showCompleted <span class="token operator">=</span> preferences<span class="token punctuation">[</span>PreferencesKeys<span class="token punctuation">.</span>SHOW_COMPLETED<span class="token punctuation">]</span><span class="token operator">?:</span> <span class="token boolean">false</span>
+        <span class="token function">UserPreferences</span><span class="token punctuation">(</span>showCompleted<span class="token punctuation">)</span>
+    <span class="token punctuation">&#125;</span>
+
+<span class="token keyword">suspend</span> <span class="token keyword">fun</span> <span class="token function">updateShowCompleted</span><span class="token punctuation">(</span>showCompleted<span class="token operator">:</span> Boolean<span class="token punctuation">)</span> <span class="token punctuation">&#123;</span>
+    dataStore<span class="token punctuation">.</span><span class="token function">edit</span> <span class="token punctuation">&#123;</span> preferences <span class="token operator">-></span>
+        preferences<span class="token punctuation">[</span>PreferencesKeys<span class="token punctuation">.</span>SHOW_COMPLETED<span class="token punctuation">]</span> <span class="token operator">=</span> showCompleted
+    <span class="token punctuation">&#125;</span>
+<span class="token punctuation">&#125;</span>
+
+<span class="token comment">// 可以使用扩展函数asLiveData转换flow为LiveData</span>
+userPreferencesFlow<span class="token punctuation">.</span><span class="token function">asLiveData</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">observe</span><span class="token punctuation">(</span>viewLifecycleOwner<span class="token punctuation">,</span><span class="token punctuation">&#123;</span> <span class="token punctuation">&#125;</span><span class="token punctuation">)</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+
+<h3 id="Proto-DataStore"><a href="#Proto-DataStore" class="headerlink" title="Proto DataStore"></a>Proto DataStore</h3><ol>
+<li>区别于之前的Preferences DataStore的读取方式.map{ preferences-&gt; { } }</li>
+<li>写入方式使用updateData(){ preferences-&gt; {…}}<br>生成pb对象和类<pre class="line-numbers language-kotlin" data-language="kotlin"><code class="language-kotlin">syntax <span class="token operator">=</span> <span class="token string-literal singleline"><span class="token string">"proto3"</span></span><span class="token punctuation">;</span>
+
+option java_package <span class="token operator">=</span> <span class="token string-literal singleline"><span class="token string">"com.codelab.android.datastore"</span></span><span class="token punctuation">;</span>
+option java_multiple_files <span class="token operator">=</span> <span class="token boolean">true</span><span class="token punctuation">;</span>
+
+message UserPreferences <span class="token punctuation">&#123;</span>
+  <span class="token comment">// filter for showing / hiding completed tasks</span>
+  bool show_completed <span class="token operator">=</span> <span class="token number">1</span><span class="token punctuation">;</span>
+<span class="token punctuation">&#125;</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+创建UserPreferencesSerializer<pre class="line-numbers language-kotlin" data-language="kotlin"><code class="language-kotlin"><span class="token keyword">object</span> UserPreferencesSerializer <span class="token operator">:</span> Serializer<span class="token operator">&lt;</span>UserPreferences<span class="token operator">></span> <span class="token punctuation">&#123;</span>
+    <span class="token keyword">override</span> <span class="token keyword">val</span> defaultValue<span class="token operator">:</span> UserPreferences <span class="token operator">=</span> UserPreferences<span class="token punctuation">.</span><span class="token function">getDefaultInstance</span><span class="token punctuation">(</span><span class="token punctuation">)</span>
+    <span class="token keyword">override</span> <span class="token keyword">suspend</span> <span class="token keyword">fun</span> <span class="token function">readFrom</span><span class="token punctuation">(</span>input<span class="token operator">:</span> InputStream<span class="token punctuation">)</span><span class="token operator">:</span> UserPreferences <span class="token punctuation">&#123;</span>
+        <span class="token keyword">try</span> <span class="token punctuation">&#123;</span>
+            <span class="token keyword">return</span> UserPreferences<span class="token punctuation">.</span><span class="token function">parseFrom</span><span class="token punctuation">(</span>input<span class="token punctuation">)</span>
+        <span class="token punctuation">&#125;</span> <span class="token keyword">catch</span> <span class="token punctuation">(</span>exception<span class="token operator">:</span> InvalidProtocolBufferException<span class="token punctuation">)</span> <span class="token punctuation">&#123;</span>
+            <span class="token keyword">throw</span> <span class="token function">CorruptionException</span><span class="token punctuation">(</span><span class="token string-literal singleline"><span class="token string">"Cannot read proto."</span></span><span class="token punctuation">,</span> exception<span class="token punctuation">)</span>
+        <span class="token punctuation">&#125;</span>
+    <span class="token punctuation">&#125;</span>
+
+    <span class="token keyword">override</span> <span class="token keyword">suspend</span> <span class="token keyword">fun</span> <span class="token function">writeTo</span><span class="token punctuation">(</span>t<span class="token operator">:</span> UserPreferences<span class="token punctuation">,</span> output<span class="token operator">:</span> OutputStream<span class="token punctuation">)</span> <span class="token operator">=</span> t<span class="token punctuation">.</span><span class="token function">writeTo</span><span class="token punctuation">(</span>output<span class="token punctuation">)</span>
+<span class="token punctuation">&#125;</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+创建DataStore<pre class="line-numbers language-kotlin" data-language="kotlin"><code class="language-kotlin"><span class="token keyword">private</span> <span class="token keyword">const</span> <span class="token keyword">val</span> USER_PREFERENCES_NAME <span class="token operator">=</span> <span class="token string-literal singleline"><span class="token string">"user_preferences"</span></span>
+<span class="token keyword">private</span> <span class="token keyword">const</span> <span class="token keyword">val</span> DATA_STORE_FILE_NAME <span class="token operator">=</span> <span class="token string-literal singleline"><span class="token string">"user_prefs.pb"</span></span>
+<span class="token keyword">private</span> <span class="token keyword">const</span> <span class="token keyword">val</span> SORT_ORDER_KEY <span class="token operator">=</span> <span class="token string-literal singleline"><span class="token string">"sort_order"</span></span>
+
+<span class="token keyword">private</span> <span class="token keyword">val</span> Context<span class="token punctuation">.</span>userPreferencesStore<span class="token operator">:</span> DataStore<span class="token operator">&lt;</span>UserPreferences<span class="token operator">></span> <span class="token keyword">by</span> <span class="token function">dataStore</span><span class="token punctuation">(</span>
+    fileName <span class="token operator">=</span> DATA_STORE_FILE_NAME<span class="token punctuation">,</span>
+    serializer <span class="token operator">=</span> UserPreferencesSerializer
+<span class="token punctuation">)</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+读取数据<pre class="line-numbers language-kotlin" data-language="kotlin"><code class="language-kotlin"><span class="token keyword">private</span> <span class="token keyword">val</span> TAG<span class="token operator">:</span> String <span class="token operator">=</span> <span class="token string-literal singleline"><span class="token string">"UserPreferencesRepo"</span></span>
+
+<span class="token keyword">val</span> userPreferencesFlow<span class="token operator">:</span> Flow<span class="token operator">&lt;</span>UserPreferences<span class="token operator">></span> <span class="token operator">=</span> dataStore<span class="token punctuation">.</span>data
+    <span class="token punctuation">.</span><span class="token function">catch</span> <span class="token punctuation">&#123;</span> exception <span class="token operator">-></span>
+        <span class="token comment">// dataStore.data throws an IOException when an error is encountered when reading data</span>
+        <span class="token keyword">if</span> <span class="token punctuation">(</span>exception <span class="token keyword">is</span> IOException<span class="token punctuation">)</span> <span class="token punctuation">&#123;</span>
+            Log<span class="token punctuation">.</span><span class="token function">e</span><span class="token punctuation">(</span>TAG<span class="token punctuation">,</span> <span class="token string-literal singleline"><span class="token string">"Error reading sort order preferences."</span></span><span class="token punctuation">,</span> exception<span class="token punctuation">)</span>
+            <span class="token function">emit</span><span class="token punctuation">(</span>UserPreferences<span class="token punctuation">.</span><span class="token function">getDefaultInstance</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
+        <span class="token punctuation">&#125;</span> <span class="token keyword">else</span> <span class="token punctuation">&#123;</span>
+            <span class="token keyword">throw</span> exception
+        <span class="token punctuation">&#125;</span>
+    <span class="token punctuation">&#125;</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+写入数据<pre class="line-numbers language-kotlin" data-language="kotlin"><code class="language-kotlin"><span class="token keyword">suspend</span> <span class="token keyword">fun</span> <span class="token function">updateShowCompleted</span><span class="token punctuation">(</span>completed<span class="token operator">:</span> Boolean<span class="token punctuation">)</span> <span class="token punctuation">&#123;</span>
+    dataStore<span class="token punctuation">.</span><span class="token function">updateData</span> <span class="token punctuation">&#123;</span> preferences <span class="token operator">-></span>
+        preferences<span class="token punctuation">.</span><span class="token function">toBuilder</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">setShowCompleted</span><span class="token punctuation">(</span>completed<span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">build</span><span class="token punctuation">(</span><span class="token punctuation">)</span>
+    <span class="token punctuation">&#125;</span>
+<span class="token punctuation">&#125;</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span></span></code></pre></li>
+</ol>
+
+    </div>
+
+    
+    
+    
+
+    <footer class="post-footer">
+          <div class="post-tags">
+              <a href="/tags/android/" rel="tag"># android</a>
+              <a href="/tags/%E9%87%8D%E5%AD%A6android/" rel="tag"># 重学android</a>
+              <a href="/tags/Jetpack/" rel="tag"># Jetpack</a>
+          </div>
+
+        
+
+          <div class="post-nav">
+            <div class="post-nav-item">
+                <a href="/2023/10/06/frida/" rel="prev" title="第一次尝试frida">
+                  <i class="fa fa-angle-left"></i> 第一次尝试frida
+                </a>
+            </div>
+            <div class="post-nav-item">
+                <a href="/2024/02/20/nx54-telnet/" rel="next" title="H3C NX54路由器如何永久开telnet，永久关闭ipv6防火墙">
+                  H3C NX54路由器如何永久开telnet，永久关闭ipv6防火墙 <i class="fa fa-angle-right"></i>
+                </a>
+            </div>
+          </div>
+    </footer>
+  </article>
+</div>
+
+
+
+
+
+
+</div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+
+  <div class="copyright">
+    &copy; 
+    <span itemprop="copyrightYear">2026</span>
+    <span class="with-love">
+      <i class="fa fa-heart"></i>
+    </span>
+    <span class="author" itemprop="copyrightHolder">lefo</span>
+  </div>
+  <div class="powered-by">由 <a href="https://hexo.io/" rel="noopener" target="_blank">Hexo</a> & <a href="https://theme-next.js.org/" rel="noopener" target="_blank">NexT.Gemini</a> 强力驱动
+  </div>
+
+    </div>
+  </footer>
+
+  
+  <div class="toggle sidebar-toggle" role="button">
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+  </div>
+  <div class="back-to-top" role="button" aria-label="返回顶部">
+    <i class="fa fa-arrow-up fa-lg"></i>
+    <span>0%</span>
+  </div>
+  <div class="reading-progress-bar"></div>
+
+<noscript>
+  <div class="noscript-warning">Theme NexT works best with JavaScript enabled</div>
+</noscript>
+
+</body>
+</html>
