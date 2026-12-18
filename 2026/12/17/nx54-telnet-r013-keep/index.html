@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: dark)"><meta name="generator" content="Hexo 7.3.0">
+
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon-next.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32-next.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16x16-next.png">
+  <link rel="mask-icon" href="/images/logo.svg" color="#222">
+
+<link rel="stylesheet" href="/css/main.css">
+
+
+
+<link rel="stylesheet" href="/lib/fontawesome/css/all.min.css">
+
+<script class="next-config" data-name="main" type="application/json">{"hostname":"lefo.me","root":"/","images":"/images","scheme":"Gemini","darkmode":true,"version":"8.29.1","exturl":false,"sidebar":{"position":"left","width_expanded":320,"width_dual_column":240,"display":"post","padding":18,"offset":12},"hljswrap":false,"codeblock":{"theme":{"light":"default","dark":"stackoverflow-dark"},"prism":{"light":"prism","dark":"prism-dark"},"copy_button":{"enable":true,"style":"flat"},"fold":{"enable":false,"height":500},"language":false},"bookmark":{"enable":false,"color":"#222","save":"auto"},"mediumzoom":true,"pangu":false,"comments":{"style":"tabs","active":null,"storage":true,"lazyload":true,"nav":null},"stickytabs":false,"motion":{"enable":false,"async":false,"duration":200,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"fadeInDown","post_body":"fadeInDown","coll_header":"fadeInLeft","sidebar":"fadeInUp"}},"prism":false,"i18n":{"placeholder":"搜索...","empty":"没有找到任何搜索结果：${query}","hits_time":"找到 ${hits} 个搜索结果（用时 ${time} 毫秒）","hits":"找到 ${hits} 个搜索结果"},"path":"/search.xml","localsearch":{"enable":true,"top_n_per_article":1,"unescape":false,"preload":false,"trigger":"auto"}}</script><script src="/js/config.js" defer></script>
+
+    <meta name="description" content="解析 H3C NX54 路由器 R013&#x2F;R014 固件开启 Telnet 后重启失效的底层机制，梳理 onlineupdate_hasonlined 与 U-Boot 环境变量 hasonlined 的联动逻辑，并分享自有设备本地持久化保留 Telnet 调试权限的完整步骤与验证方法。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="H3C NX54 R013&#x2F;R014 固件永久保留 Telnet 开机自启指南（重启不失效）">
+<meta property="og:url" content="https://lefo.me/2026/12/17/nx54-telnet-r013-keep/">
+<meta property="og:site_name" content="lefo的菜鸡实录">
+<meta property="og:description" content="解析 H3C NX54 路由器 R013&#x2F;R014 固件开启 Telnet 后重启失效的底层机制，梳理 onlineupdate_hasonlined 与 U-Boot 环境变量 hasonlined 的联动逻辑，并分享自有设备本地持久化保留 Telnet 调试权限的完整步骤与验证方法。">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-12-17T03:25:43.000Z">
+<meta property="article:modified_time" content="2026-12-18T04:06:00.138Z">
+<meta property="article:author" content="lefo">
+<meta property="article:tag" content="h3c">
+<meta property="article:tag" content="nx54">
+<meta property="article:tag" content="openwrt">
+<meta property="article:tag" content="telnet">
+<meta property="article:tag" content="路由器折腾">
+<meta name="twitter:card" content="summary">
+
+
+<link rel="canonical" href="https://lefo.me/2026/12/17/nx54-telnet-r013-keep/">
+
+
+<script class="next-config" data-name="page" type="application/json">{"sidebar":"","isHome":false,"isPost":true,"lang":"zh-CN","comments":true,"permalink":"https://lefo.me/2026/12/17/nx54-telnet-r013-keep/","path":"2026/12/17/nx54-telnet-r013-keep/","title":"H3C NX54 R013/R014 固件永久保留 Telnet 开机自启指南（重启不失效）"}</script>
+
+<script class="next-config" data-name="calendar" type="application/json">""</script>
+<title>H3C NX54 R013/R014 固件永久保留 Telnet 开机自启指南（重启不失效） | lefo的菜鸡实录</title>
+  
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-9Q0ZFF3XCR"></script>
+  <script class="next-config" data-name="google_analytics" type="application/json">{"tracking_id":"G-9Q0ZFF3XCR","only_pageview":false,"measure_protocol_api_secret":null}</script>
+  <script src="/js/third-party/analytics/google-analytics.js" defer></script>
+
+
+
+
+
+
+
+
+  
+  <script src="/lib/medium-zoom/medium-zoom.min.js" defer></script>
+<script src="/js/utils.js" defer></script><script src="/js/sidebar.js" defer></script><script src="/js/next-boot.js" defer></script>
+
+  <script src="/lib/searchdb/search.js" defer></script>
+<script src="/js/third-party/search/local-search.js" defer></script>
+
+
+
+
+
+
+
+  
+
+
+
+
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6334086715606061"
+    crossorigin="anonymous"></script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "H3C NX54 R013/R014 固件永久保留 Telnet 开机自启指南（重启不失效）",
+  "description": "解析 H3C NX54 路由器 R013/R014 固件开启 Telnet 后重启失效的底层机制，梳理 onlineupdate_hasonlined 与 U-Boot 环境变量 hasonlined 的联动逻辑，并分享自有设备本地持久化保留 Telnet 调试权限的完整步骤与验证方法。",
+  "datePublished": "2026-12-17T03:25:43.000Z",
+  "dateModified": "2026-12-18T04:06:00.138Z",
+  "author": {
+    "@type": "Person",
+    "name": "lefo",
+    "url": "https://lefo.me"
+  },
+  "publisher": {
+    "@type": "Person",
+    "name": "lefo"
+  },
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://lefo.me/2026/12/17/nx54-telnet-r013-keep/"
+  },
+  "url": "https://lefo.me/2026/12/17/nx54-telnet-r013-keep/"
+}
+</script>
+
+  <noscript>
+    <link rel="stylesheet" href="/css/noscript.css">
+  </noscript>
+<link rel="alternate" href="/atom.xml" title="lefo的菜鸡实录" type="application/atom+xml">
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage">
+  <div class="headband"></div>
+
+  <main class="main">
+    <div class="column">
+      <header class="header" itemscope itemtype="http://schema.org/WPHeader"><div class="site-brand-container">
+  <div class="site-nav-search popup-trigger" aria-label="搜索" role="button">
+      <i class="fa fa-search fa-fw fa-lg"></i>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/" class="brand" rel="start">
+      <i class="logo-line"></i>
+      <p class="site-title">lefo的菜鸡实录</p>
+      <i class="logo-line"></i>
+    </a>
+      <p class="site-subtitle" itemprop="description">又是一个android开发</p>
+  </div>
+
+  <div class="site-nav-toggle" aria-label="切换导航栏" role="button">
+      <i class="fa fa-ellipsis fa-fw fa-lg"></i>
+  </div>
+</div>
+
+
+
+<nav class="site-nav">
+  <ul class="main-menu menu"><li class="menu-item menu-item-home"><a href="/" rel="section"><i class="fa fa-home fa-fw"></i>首页</a></li><li class="menu-item menu-item-about"><a href="/about/" rel="section"><i class="fa fa-user fa-fw"></i>关于</a></li><li class="menu-item menu-item-tags"><a href="/tags/" rel="section"><i class="fa fa-tags fa-fw"></i>标签</a></li><li class="menu-item menu-item-categories"><a href="/categories/" rel="section"><i class="fa fa-th fa-fw"></i>分类</a></li><li class="menu-item menu-item-archives"><a href="/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>归档</a></li>
+      <li class="menu-item menu-item-search">
+        <a role="button" class="popup-trigger"><i class="fa fa-search fa-fw"></i>搜索
+        </a>
+      </li>
+  </ul>
+</nav>
+
+
+
+  
+  <template id="search-popup-template"><div class="search-pop-overlay">
+    <div class="popup search-popup">
+      <div class="search-header">
+        <span class="search-icon">
+          <i class="fa fa-search"></i>
+        </span>
+        <div class="search-input-container">
+          <input autocomplete="off" autocapitalize="off" maxlength="80"
+                placeholder="搜索..." spellcheck="false"
+                type="search" class="search-input">
+        </div>
+        <span class="popup-btn-close" role="button">
+          <i class="fa fa-times-circle"></i>
+        </span>
+      </div>
+      <div class="search-result-container">
+        <div class="search-result-icon">
+          <i class="fa fa-spinner fa-pulse fa-5x"></i>
+        </div>
+      </div>
+    </div>
+  </div></template>
+
+</header>
+        
+  
+  <aside class="sidebar">
+<div class="sidebar-ad-card sidebar-ad-square">
+  <!-- blog侧（上方块） -->
+  <ins class="adsbygoogle"
+      style="display:inline-block;width:200px;height:200px"
+      data-ad-client="ca-pub-6334086715606061"
+      data-ad-slot="1986102848"></ins>
+  <script>
+      (adsbygoogle = window.adsbygoogle || []).push({});
+  </script>
+</div>
+
+    <div class="sidebar-inner sidebar-nav-active sidebar-toc-active">
+      <ul class="sidebar-nav">
+        <li class="sidebar-nav-toc">
+          文章目录
+        </li>
+        <li class="sidebar-nav-overview">
+          站点概览
+        </li>
+      </ul>
+
+      <div class="sidebar-panel-container">
+        <!--noindex-->
+        <div class="post-toc-wrap sidebar-panel">
+            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%89%8D%E8%A8%80"><span class="nav-number">1.</span> <span class="nav-text">前言</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E9%87%8D%E5%90%AF%E5%A4%B1%E6%95%88%E7%9A%84%E5%BA%95%E5%B1%82%E6%9C%BA%E5%88%B6%E5%88%86%E6%9E%90"><span class="nav-number">2.</span> <span class="nav-text">重启失效的底层机制分析</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%AE%8C%E6%95%B4%E6%93%8D%E4%BD%9C%E6%AD%A5%E9%AA%A4"><span class="nav-number">3.</span> <span class="nav-text">完整操作步骤</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E7%AC%AC%E4%B8%80%E6%AD%A5%EF%BC%9A%E5%9B%BA%E5%8C%96%E9%85%8D%E7%BD%AE%E9%A1%B9-telnetenable-enable"><span class="nav-number">3.1.</span> <span class="nav-text">第一步：固化配置项 telnetenable&#x3D;enable</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E7%AC%AC%E4%BA%8C%E6%AD%A5%EF%BC%9A%E7%99%BB%E5%BD%95%E6%9C%AC%E5%9C%B0-Telnet-%E5%B9%B6%E6%B8%85%E7%A9%BA-hasonlined-%E6%A0%87%E8%AE%B0"><span class="nav-number">3.2.</span> <span class="nav-text">第二步：登录本地 Telnet 并清空 hasonlined 标记</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E7%AC%AC%E4%B8%89%E6%AD%A5%EF%BC%9A%E9%87%8D%E5%90%AF%E8%B7%AF%E7%94%B1%E5%99%A8%E5%B9%B6%E9%AA%8C%E8%AF%81"><span class="nav-number">3.3.</span> <span class="nav-text">第三步：重启路由器并验证</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%B8%B8%E8%A7%81%E9%97%AE%E9%A2%98%EF%BC%88FAQ%EF%BC%89"><span class="nav-number">4.</span> <span class="nav-text">常见问题（FAQ）</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E6%80%BB%E7%BB%93"><span class="nav-number">5.</span> <span class="nav-text">总结</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%9B%B8%E5%85%B3%E9%98%85%E8%AF%BB"><span class="nav-number">6.</span> <span class="nav-text">相关阅读</span></a></li></ol></div>
+        </div>
+        <!--/noindex-->
+
+        <div class="site-overview-wrap sidebar-panel">
+          <div class="site-author animated" itemprop="author" itemscope itemtype="http://schema.org/Person">
+  <p class="site-author-name" itemprop="name">lefo</p>
+  <div class="site-description" itemprop="description">lefo.me，记录 Android、NDK、C++、Java、Kotlin、移动安全与逆向、Cocos2d-x 及开发工具折腾实战笔记。</div>
+</div>
+<div class="site-state-wrap animated">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+        <a href="/archives/">
+          <span class="site-state-item-count">49</span>
+          <span class="site-state-item-name">日志</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-categories">
+          <a href="/categories/">
+        <span class="site-state-item-count">15</span>
+        <span class="site-state-item-name">分类</span></a>
+      </div>
+      <div class="site-state-item site-state-tags">
+          <a href="/tags/">
+        <span class="site-state-item-count">47</span>
+        <span class="site-state-item-name">标签</span></a>
+      </div>
+  </nav>
+</div>
+
+
+        </div>
+      </div>
+    </div>
+
+    
+    <div class="sidebar-inner sidebar-blogroll">
+      <div class="links-of-blogroll animated">
+        <div class="links-of-blogroll-title"><i class="fa fa-globe fa-fw"></i>
+          链接
+        </div>
+        <ul class="links-of-blogroll-list">
+            <li class="links-of-blogroll-item">
+              <a href="https://mark.lefo.me/" title="https:&#x2F;&#x2F;mark.lefo.me&#x2F;" rel="noopener" target="_blank">常用站点</a>
+            </li>
+            <li class="links-of-blogroll-item">
+              <a href="http://www.niuquery.com/" title="http:&#x2F;&#x2F;www.niuquery.com&#x2F;" rel="noopener" target="_blank">20度</a>
+            </li>
+            <li class="links-of-blogroll-item">
+              <a href="/pages/pension" title="&#x2F;pages&#x2F;pension.html">在京退休</a>
+            </li>
+        </ul>
+      </div>
+    </div>
+  </aside>
+
+
+    </div>
+
+    <div class="main-inner post posts-expand">
+
+
+  
+
+
+<div class="post-block">
+  
+  
+
+  <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="zh-CN">
+    <link itemprop="mainEntityOfPage" href="https://lefo.me/2026/12/17/nx54-telnet-r013-keep/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/images/avatar.gif">
+      <meta itemprop="name" content="lefo">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="lefo的菜鸡实录">
+      <meta itemprop="description" content="lefo.me，记录 Android、NDK、C++、Java、Kotlin、移动安全与逆向、Cocos2d-x 及开发工具折腾实战笔记。">
+    </span>
+
+    <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
+      <meta itemprop="name" content="H3C NX54 R013&#x2F;R014 固件永久保留 Telnet 开机自启指南（重启不失效） | lefo的菜鸡实录">
+      <meta itemprop="description" content="解析 H3C NX54 路由器 R013&#x2F;R014 固件开启 Telnet 后重启失效的底层机制，梳理 onlineupdate_hasonlined 与 U-Boot 环境变量 hasonlined 的联动逻辑，并分享自有设备本地持久化保留 Telnet 调试权限的完整步骤与验证方法。">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          H3C NX54 R013/R014 固件永久保留 Telnet 开机自启指南（重启不失效）
+        </h1>
+
+        <div class="post-meta-container">
+          <div class="post-meta">
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar"></i>
+      </span>
+      <span class="post-meta-item-text">发表于</span>
+
+      <time title="创建时间：2026-12-17 11:25:43" itemprop="dateCreated datePublished" datetime="2026-12-17T11:25:43+08:00">2026-12-17</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar-check"></i>
+      </span>
+      <span class="post-meta-item-text">更新于</span>
+      <time title="修改时间：2026-12-18 12:06:00" itemprop="dateModified" datetime="2026-12-18T12:06:00+08:00">2026-12-18</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-folder"></i>
+      </span>
+      <span class="post-meta-item-text">分类于</span>
+        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+          <a href="/categories/nx54/" itemprop="url" rel="index"><span itemprop="name">nx54</span></a>
+        </span>
+    </span>
+
+  
+</div>
+
+            <div class="post-description">解析 H3C NX54 路由器 R013/R014 固件开启 Telnet 后重启失效的底层机制，梳理 onlineupdate_hasonlined 与 U-Boot 环境变量 hasonlined 的联动逻辑，并分享自有设备本地持久化保留 Telnet 调试权限的完整步骤与验证方法。</div>
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody"><h2 id="前言"><a href="#前言" class="headerlink" title="前言"></a>前言</h2><p>大部分使用 H3C NX54 的朋友升级到了官方新版固件（R013 &#x2F; R014）。虽然目前社区已经有针对新版固件的本地 Telnet 开启方案，但实际测试下来会遇到一个很头疼的问题：<strong>路由器一重启，Telnet 服务就失效了。</strong>对于需要长期在路由器里跑自定义 <code>ip6tables</code> 防火墙规则、配置内网 NAS 转发或做本地网络监控的玩家来说，每次断电或重启都要重新手动开启调试口，体验非常不友好。</p>
+<p>其实很早之前，我在<a href="/2024/02/20/nx54-telnet/">《H3C NX54 路由器如何永久开 telnet》</a>里分享过通过修改配置将 <code>telnetenable=enable</code> 持久化的方法。经过实测，这条配置在 R013 &#x2F; R014 固件中<strong>依然是有效的</strong>，之所以重启后起不来，是因为新版固件在开机启动流程中新增了一套“联网状态标记”检测机制。这篇文章就把这套底层判断逻辑彻底理清楚，并给出一条命令解决重启失效的完整步骤。</p>
+<span id="more"></span>
+
+<hr>
+<h2 id="重启失效的底层机制分析"><a href="#重启失效的底层机制分析" class="headerlink" title="重启失效的底层机制分析"></a>重启失效的底层机制分析</h2><p>新版固件在开机初始化 <code>telnetd</code> 时，除了读取常规配置里的 <code>telnetenable</code> 字段外，还会额外检查一个状态标记。整体启动判断流程如下：</p>
+<pre class="line-numbers language-text" data-language="text"><code class="language-text">路由器开机启动
+  └─ 读取配置：telnetenable == enable ?
+       ├─ 否 → 不启动 telnetd
+       └─ 是 → 读取硬件区环境变量：fw_hasonlined == 1 ?
+                 ├─ 是 → 跳过启动，telnetd 保持关闭
+                 └─ 否 → 正常拉起 telnetd 服务<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+
+<p>在 R013 &#x2F; R014 固件中，系统一共维护了两个与“设备是否已联网上线”相关的标记：</p>
+<table>
+<thead>
+<tr>
+<th align="left">标记名称</th>
+<th align="left">存储位置</th>
+<th align="left">主要作用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left"><code>onlineupdate_hasonlined</code></td>
+<td align="left">路由器配置文件</td>
+<td align="left">记录设备是否已完成首次联网初始化</td>
+</tr>
+<tr>
+<td align="left"><code>fw_hasonlined</code>（环境变量 <code>hasonlined</code>）</td>
+<td align="left">Flash 硬件环境变量区（U-Boot env）</td>
+<td align="left">开机启动脚本读取该值，用于决定是否跳过 <code>telnetd</code></td>
+</tr>
+</tbody></table>
+<p>这两个标记的联动逻辑非常清晰：</p>
+<ol>
+<li><strong>开机检查阶段</strong>：系统启动脚本会读取 <code>fw_hasonlined</code>，只要它的值为 <code>1</code>，即便配置文件里已经设置了 <code>telnetenable=enable</code>，脚本也会直接跳过，不再启动 <code>telnetd</code>。</li>
+<li><strong>联网上线阶段</strong>：当路由器接入网络并检测到上线后，系统会检查 <code>onlineupdate_hasonlined</code>：<ul>
+<li>如果 <code>onlineupdate_hasonlined == 0</code>，系统会同时把 <code>onlineupdate_hasonlined</code> 和 <code>fw_hasonlined</code> 都写入 <code>1</code>，完成一次“已上线”状态记录；</li>
+<li>如果 <code>onlineupdate_hasonlined</code> 已经是 <code>1</code>，系统就<strong>不会再重复写入</strong> Flash 区的 <code>fw_hasonlined</code>。</li>
+</ul>
+</li>
+</ol>
+<p>这里的设计其实很符合嵌入式设备的工程习惯：因为 <code>fw_hasonlined</code> 存放在 Flash 分区中，频繁读写会影响存储寿命，所以固件只会在 <code>onlineupdate_hasonlined</code> 为 <code>0</code> 时做一次同步，之后就不再反复改写环境变量。</p>
+<p>理解了这个状态联动机制，解决思路也就水到渠成了：<strong>保持 <code>onlineupdate_hasonlined</code> 为 <code>1</code> 不变，仅清空 Flash 环境变量里的 <code>hasonlined</code>。</strong> 这样一来，重启时开机脚本检测到 <code>fw_hasonlined != 1</code> 就会正常拉起 <code>telnetd</code>；而联网后因为 <code>onlineupdate_hasonlined</code> 已经是 <code>1</code>，系统也不会再次把 <code>hasonlined</code> 写回 <code>1</code>。</p>
+<hr>
+
+<div class="post-in-article-ad">
+  <ins class="adsbygoogle"
+      style="display:block; text-align:center;"
+      data-ad-layout="in-article"
+      data-ad-format="fluid"
+      data-ad-client="ca-pub-6334086715606061"
+      data-ad-slot="5361823954"></ins>
+  <script>
+      (adsbygoogle = window.adsbygoogle || []).push({});
+  </script>
+</div>
+<h2 id="完整操作步骤"><a href="#完整操作步骤" class="headerlink" title="完整操作步骤"></a>完整操作步骤</h2><blockquote>
+<p>以下操作仅适用于对自己合法持有的 H3C NX54 设备进行本地网络调试与运维。修改环境变量前请确认命令拼写准确，避免误删其他分区参数。</p>
+</blockquote>
+<h3 id="第一步：固化配置项-telnetenable-enable"><a href="#第一步：固化配置项-telnetenable-enable" class="headerlink" title="第一步：固化配置项 telnetenable=enable"></a>第一步：固化配置项 <code>telnetenable=enable</code></h3><p>先按照之前文章<a href="/2024/02/20/nx54-telnet/">《H3C NX54 路由器如何永久开 telnet》</a>中的方法，确保配置文件中的 <code>telnetenable=enable</code> 已经保存生效。</p>
+<h3 id="第二步：登录本地-Telnet-并清空-hasonlined-标记"><a href="#第二步：登录本地-Telnet-并清空-hasonlined-标记" class="headerlink" title="第二步：登录本地 Telnet 并清空 hasonlined 标记"></a>第二步：登录本地 Telnet 并清空 <code>hasonlined</code> 标记</h3><p>通过常规方式临时开启本次 Telnet 会话，登录路由器进入 <code>debugshell</code> 获取本地 Shell 后，可以先查看当前环境变量确认状态：</p>
+<pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">fw_printenv hasonlined<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre>
+
+<p>如果输出显示 <code>hasonlined=1</code>，执行下面这条命令将其清空：</p>
+<pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">fw_setenv hasonlined<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre>
+
+<p>执行完成后，可以再跑一次 <code>fw_printenv hasonlined</code> 确认该字段已被清除（无返回值或为空）。</p>
+<h3 id="第三步：重启路由器并验证"><a href="#第三步：重启路由器并验证" class="headerlink" title="第三步：重启路由器并验证"></a>第三步：重启路由器并验证</h3><p>在管理后台或终端执行 <code>reboot</code> 重启路由器，等待设备重新联网上线后，尝试直接从局域网连接路由器的 Telnet 端口：</p>
+<pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">telnet <span class="token number">192.168</span>.124.1 <span class="token number">99</span><span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre>
+
+<p>如果重启且联网后依然可以直接连上，说明 <code>telnetd</code> 开机自启已经成功持久保留。</p>
+<hr>
+<h2 id="常见问题（FAQ）"><a href="#常见问题（FAQ）" class="headerlink" title="常见问题（FAQ）"></a>常见问题（FAQ）</h2><p><strong>1. 以后升级固件或恢复出厂设置，配置还会保留吗？</strong></p>
+<ul>
+<li><strong>恢复出厂设置</strong>：配置文件会被重置，<code>onlineupdate_hasonlined</code> 会变回 <code>0</code>。重新联网后，系统会再次将 <code>hasonlined</code> 置为 <code>1</code>，此时只需按上述步骤重新执行一次即可。</li>
+<li><strong>固件升级</strong>：不同版本的开机初始化逻辑可能发生变化，建议在稳定版本下关闭自动更新，避免 Telnet 权限再次失效。</li>
+</ul>
+<p><strong>2. 为什么执行 <code>fw_setenv hasonlined</code> 后面不加 <code>0</code>？</strong><br>在 U-Boot 环境变量工具 <code>fw_setenv</code> 中，不带值表示直接删除该环境变量。开机脚本仅在 <code>fw_hasonlined == 1</code> 时跳过启动，将其清空（删除）既干净又稳妥，避免留下多余的无效键值。</p>
+<hr>
+<h2 id="总结"><a href="#总结" class="headerlink" title="总结"></a>总结</h2><p>回顾整个排查过程，H3C NX54 新版固件对 Telnet 的开机限制其实非常克制：它并没有彻底移除底层服务，而是通过 <code>onlineupdate_hasonlined</code> 与 <code>hasonlined</code> 两个状态标记配合控制启动行为。摸清它们之间的读写条件后，只需一行 <code>fw_setenv hasonlined</code> 就能让之前的持久化配置重新生效。</p>
+<hr>
+<h2 id="相关阅读"><a href="#相关阅读" class="headerlink" title="相关阅读"></a>相关阅读</h2><ul>
+<li><a href="/2026/09/15/nx54-telnet-r013/">说说 NX54 新 Telnet</a></li>
+<li><a href="/2024/02/20/nx54-telnet/">H3C NX54 路由器如何永久开 telnet</a></li>
+<li><a href="/2024/11/10/nx54-ip6tables/">H3C NX54 不关 IPv6 防火墙，允许外网访问内网</a></li>
+<li><a href="/2025/11/04/h3c-no-update/">nx54 你别升级了</a></li>
+</ul>
+
+    </div>
+
+    
+    
+    
+
+    <footer class="post-footer">
+          <div class="post-tags">
+              <a href="/tags/h3c/" rel="tag"># h3c</a>
+              <a href="/tags/nx54/" rel="tag"># nx54</a>
+              <a href="/tags/openwrt/" rel="tag"># openwrt</a>
+              <a href="/tags/telnet/" rel="tag"># telnet</a>
+              <a href="/tags/%E8%B7%AF%E7%94%B1%E5%99%A8%E6%8A%98%E8%85%BE/" rel="tag"># 路由器折腾</a>
+          </div>
+
+        
+
+          <div class="post-nav">
+            <div class="post-nav-item">
+                <a href="/2026/12/02/agyer-ssh-terminal-client/" rel="prev" title="Agyer: 更顺手，mac上支持ssh远程的Antigravity CLI 集成客户端">
+                  <i class="fa fa-angle-left"></i> Agyer: 更顺手，mac上支持ssh远程的Antigravity CLI 集成客户端
+                </a>
+            </div>
+            <div class="post-nav-item">
+            </div>
+          </div>
+    </footer>
+  </article>
+</div>
+
+
+
+
+
+
+</div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+
+  <div class="copyright">
+    &copy; 
+    <span itemprop="copyrightYear">2026</span>
+    <span class="with-love">
+      <i class="fa fa-heart"></i>
+    </span>
+    <span class="author" itemprop="copyrightHolder">lefo</span>
+  </div>
+  <div class="powered-by">由 <a href="https://hexo.io/" rel="noopener" target="_blank">Hexo</a> & <a href="https://theme-next.js.org/" rel="noopener" target="_blank">NexT.Gemini</a> 强力驱动
+  </div>
+
+    </div>
+  </footer>
+
+  
+  <div class="toggle sidebar-toggle" role="button">
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+  </div>
+  <div class="back-to-top" role="button" aria-label="返回顶部">
+    <i class="fa fa-arrow-up fa-lg"></i>
+    <span>0%</span>
+  </div>
+  <div class="reading-progress-bar"></div>
+
+<noscript>
+  <div class="noscript-warning">Theme NexT works best with JavaScript enabled</div>
+</noscript>
+
+</body>
+</html>
