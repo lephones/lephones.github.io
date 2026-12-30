@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: dark)"><meta name="generator" content="Hexo 7.3.0">
+
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon-next.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32-next.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16x16-next.png">
+  <link rel="mask-icon" href="/images/logo.svg" color="#222">
+
+<link rel="stylesheet" href="/css/main.css">
+
+
+
+<link rel="stylesheet" href="/lib/fontawesome/css/all.min.css">
+
+<script class="next-config" data-name="main" type="application/json">{"hostname":"lefo.me","root":"/","images":"/images","scheme":"Gemini","darkmode":true,"version":"8.29.1","exturl":false,"sidebar":{"position":"left","width_expanded":320,"width_dual_column":240,"display":"post","padding":18,"offset":12},"hljswrap":false,"codeblock":{"theme":{"light":"default","dark":"stackoverflow-dark"},"prism":{"light":"prism","dark":"prism-dark"},"copy_button":{"enable":true,"style":"flat"},"fold":{"enable":false,"height":500},"language":false},"bookmark":{"enable":false,"color":"#222","save":"auto"},"mediumzoom":true,"pangu":false,"comments":{"style":"tabs","active":null,"storage":true,"lazyload":true,"nav":null},"stickytabs":false,"motion":{"enable":false,"async":false,"duration":200,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"fadeInDown","post_body":"fadeInDown","coll_header":"fadeInLeft","sidebar":"fadeInUp"}},"prism":false,"i18n":{"placeholder":"搜索...","empty":"没有找到任何搜索结果：${query}","hits_time":"找到 ${hits} 个搜索结果（用时 ${time} 毫秒）","hits":"找到 ${hits} 个搜索结果"},"path":"/search.xml","localsearch":{"enable":true,"top_n_per_article":1,"unescape":false,"preload":false,"trigger":"auto"}}</script><script src="/js/config.js" defer></script>
+
+    <meta name="description" content="承接上一篇 H3C NX54 R013&#x2F;R014 永久保留 Telnet 指南：记录刚升级新版固件后发现 H3C 疑似停服、输入正确调试口令也无法开启 99 端口的现象，以及因 hasonlined 未触发置 1 而通过修改 onlineupdate_hasonlined&#x3D;1 与 telnetenable&#x3D;enable 重算 MD5 恢复配置直接开启的实测方案。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="H3C NX54 R013&#x2F;R014 Telnet 永久开启（续）：停服后通过恢复配置开启 99 端口">
+<meta property="og:url" content="https://lefo.me/2026/12/29/nx54-telnet-r013-fix/">
+<meta property="og:site_name" content="lefo的菜鸡实录">
+<meta property="og:description" content="承接上一篇 H3C NX54 R013&#x2F;R014 永久保留 Telnet 指南：记录刚升级新版固件后发现 H3C 疑似停服、输入正确调试口令也无法开启 99 端口的现象，以及因 hasonlined 未触发置 1 而通过修改 onlineupdate_hasonlined&#x3D;1 与 telnetenable&#x3D;enable 重算 MD5 恢复配置直接开启的实测方案。">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-12-29T15:15:00.000Z">
+<meta property="article:modified_time" content="2026-12-30T02:23:02.469Z">
+<meta property="article:author" content="lefo">
+<meta property="article:tag" content="h3c">
+<meta property="article:tag" content="nx54">
+<meta property="article:tag" content="openwrt">
+<meta property="article:tag" content="telnet">
+<meta name="twitter:card" content="summary">
+
+
+<link rel="canonical" href="https://lefo.me/2026/12/29/nx54-telnet-r013-fix/">
+
+
+<script class="next-config" data-name="page" type="application/json">{"sidebar":"","isHome":false,"isPost":true,"lang":"zh-CN","comments":true,"permalink":"https://lefo.me/2026/12/29/nx54-telnet-r013-fix/","path":"2026/12/29/nx54-telnet-r013-fix/","title":"H3C NX54 R013/R014 Telnet 永久开启（续）：停服后通过恢复配置开启 99 端口"}</script>
+
+<script class="next-config" data-name="calendar" type="application/json">""</script>
+<title>H3C NX54 R013/R014 Telnet 永久开启（续）：停服后通过恢复配置开启 99 端口 | lefo的菜鸡实录</title>
+  
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-9Q0ZFF3XCR"></script>
+  <script class="next-config" data-name="google_analytics" type="application/json">{"tracking_id":"G-9Q0ZFF3XCR","only_pageview":false,"measure_protocol_api_secret":null}</script>
+  <script src="/js/third-party/analytics/google-analytics.js" defer></script>
+
+
+
+
+
+
+
+
+  
+  <script src="/lib/medium-zoom/medium-zoom.min.js" defer></script>
+<script src="/js/utils.js" defer></script><script src="/js/sidebar.js" defer></script><script src="/js/next-boot.js" defer></script>
+
+  <script src="/lib/searchdb/search.js" defer></script>
+<script src="/js/third-party/search/local-search.js" defer></script>
+
+
+
+
+
+
+
+  
+
+
+
+
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6334086715606061"
+    crossorigin="anonymous"></script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "H3C NX54 R013/R014 Telnet 永久开启（续）：停服后通过恢复配置开启 99 端口",
+  "description": "承接上一篇 H3C NX54 R013/R014 永久保留 Telnet 指南：记录刚升级新版固件后发现 H3C 疑似停服、输入正确调试口令也无法开启 99 端口的现象，以及因 hasonlined 未触发置 1 而通过修改 onlineupdate_hasonlined=1 与 telnetenable=enable 重算 MD5 恢复配置直接开启的实测方案。",
+  "datePublished": "2026-12-29T15:15:00.000Z",
+  "dateModified": "2026-12-30T02:23:02.469Z",
+  "author": {
+    "@type": "Person",
+    "name": "lefo",
+    "url": "https://lefo.me"
+  },
+  "publisher": {
+    "@type": "Person",
+    "name": "lefo"
+  },
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://lefo.me/2026/12/29/nx54-telnet-r013-fix/"
+  },
+  "url": "https://lefo.me/2026/12/29/nx54-telnet-r013-fix/"
+}
+</script>
+
+  <noscript>
+    <link rel="stylesheet" href="/css/noscript.css">
+  </noscript>
+<link rel="alternate" href="/atom.xml" title="lefo的菜鸡实录" type="application/atom+xml">
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage">
+  <div class="headband"></div>
+
+  <main class="main">
+    <div class="column">
+      <header class="header" itemscope itemtype="http://schema.org/WPHeader"><div class="site-brand-container">
+  <div class="site-nav-search popup-trigger" aria-label="搜索" role="button">
+      <i class="fa fa-search fa-fw fa-lg"></i>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/" class="brand" rel="start">
+      <i class="logo-line"></i>
+      <p class="site-title">lefo的菜鸡实录</p>
+      <i class="logo-line"></i>
+    </a>
+      <p class="site-subtitle" itemprop="description">又是一个android开发</p>
+  </div>
+
+  <div class="site-nav-toggle" aria-label="切换导航栏" role="button">
+      <i class="fa fa-ellipsis fa-fw fa-lg"></i>
+  </div>
+</div>
+
+
+
+<nav class="site-nav">
+  <ul class="main-menu menu"><li class="menu-item menu-item-home"><a href="/" rel="section"><i class="fa fa-home fa-fw"></i>首页</a></li><li class="menu-item menu-item-about"><a href="/about/" rel="section"><i class="fa fa-user fa-fw"></i>关于</a></li><li class="menu-item menu-item-tags"><a href="/tags/" rel="section"><i class="fa fa-tags fa-fw"></i>标签</a></li><li class="menu-item menu-item-categories"><a href="/categories/" rel="section"><i class="fa fa-th fa-fw"></i>分类</a></li><li class="menu-item menu-item-archives"><a href="/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>归档</a></li>
+      <li class="menu-item menu-item-search">
+        <a role="button" class="popup-trigger"><i class="fa fa-search fa-fw"></i>搜索
+        </a>
+      </li>
+  </ul>
+</nav>
+
+
+
+  
+  <template id="search-popup-template"><div class="search-pop-overlay">
+    <div class="popup search-popup">
+      <div class="search-header">
+        <span class="search-icon">
+          <i class="fa fa-search"></i>
+        </span>
+        <div class="search-input-container">
+          <input autocomplete="off" autocapitalize="off" maxlength="80"
+                placeholder="搜索..." spellcheck="false"
+                type="search" class="search-input">
+        </div>
+        <span class="popup-btn-close" role="button">
+          <i class="fa fa-times-circle"></i>
+        </span>
+      </div>
+      <div class="search-result-container">
+        <div class="search-result-icon">
+          <i class="fa fa-spinner fa-pulse fa-5x"></i>
+        </div>
+      </div>
+    </div>
+  </div></template>
+
+</header>
+        
+  
+  <aside class="sidebar">
+<div class="sidebar-ad-card sidebar-ad-square">
+  <!-- blog侧（上方块） -->
+  <ins class="adsbygoogle"
+      style="display:inline-block;width:200px;height:200px"
+      data-ad-client="ca-pub-6334086715606061"
+      data-ad-slot="1986102848"></ins>
+  <script>
+      (adsbygoogle = window.adsbygoogle || []).push({});
+  </script>
+</div>
+
+    <div class="sidebar-inner sidebar-nav-active sidebar-toc-active">
+      <ul class="sidebar-nav">
+        <li class="sidebar-nav-toc">
+          文章目录
+        </li>
+        <li class="sidebar-nav-overview">
+          站点概览
+        </li>
+      </ul>
+
+      <div class="sidebar-panel-container">
+        <!--noindex-->
+        <div class="post-toc-wrap sidebar-panel">
+            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%89%8D%E8%A8%80"><span class="nav-number">1.</span> <span class="nav-text">前言</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%B8%BA%E4%BB%80%E4%B9%88%E9%80%9A%E8%BF%87%E6%81%A2%E5%A4%8D%E9%85%8D%E7%BD%AE%E5%B0%B1%E8%83%BD%E7%9B%B4%E6%8E%A5%E5%BC%80%E5%90%AF%EF%BC%9F%EF%BC%88%E6%89%BF%E6%8E%A5%E4%B8%8A%E4%B8%80%E7%AF%87%E7%9A%84%E5%8F%91%E7%8E%B0%EF%BC%89"><span class="nav-number">2.</span> <span class="nav-text">为什么通过恢复配置就能直接开启？（承接上一篇的发现）</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E9%80%82%E7%94%A8%E8%BE%B9%E7%95%8C%E6%8F%90%E9%86%92"><span class="nav-number">2.1.</span> <span class="nav-text">适用边界提醒</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E9%85%8D%E7%BD%AE%E6%96%87%E4%BB%B6%E4%BF%AE%E6%94%B9%E5%8E%9F%E7%90%86"><span class="nav-number">3.</span> <span class="nav-text">配置文件修改原理</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%85%B7%E4%BD%93%E6%93%8D%E4%BD%9C%E6%AD%A5%E9%AA%A4"><span class="nav-number">4.</span> <span class="nav-text">具体操作步骤</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%96%B9%E5%BC%8F%E4%B8%80%EF%BC%9A%E4%BD%BF%E7%94%A8%E6%9C%AC%E5%9C%B0%E9%85%8D%E7%BD%AE%E7%94%9F%E6%88%90%E5%99%A8%E4%B8%80%E9%94%AE%E7%94%9F%E6%88%90%EF%BC%88%E6%8E%A8%E8%8D%90%EF%BC%89"><span class="nav-number">4.1.</span> <span class="nav-text">方式一：使用本地配置生成器一键生成（推荐）</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%96%B9%E5%BC%8F%E4%BA%8C%EF%BC%9A%E7%BA%AF%E6%89%8B%E5%8A%A8%E4%BF%AE%E6%94%B9%E5%B9%B6%E9%87%8D%E7%AE%97-MD5"><span class="nav-number">4.2.</span> <span class="nav-text">方式二：纯手动修改并重算 MD5</span></a><ol class="nav-child"><li class="nav-item nav-level-4"><a class="nav-link" href="#%E7%AC%AC%E4%B8%80%E6%AD%A5%EF%BC%9A%E5%A4%87%E4%BB%BD%E5%8E%9F%E9%85%8D%E7%BD%AE%E6%96%87%E4%BB%B6"><span class="nav-number">4.2.1.</span> <span class="nav-text">第一步：备份原配置文件</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#%E7%AC%AC%E4%BA%8C%E6%AD%A5%EF%BC%9A%E4%BF%AE%E6%94%B9%E4%B8%A4%E5%A4%84%E9%85%8D%E7%BD%AE%E9%A1%B9"><span class="nav-number">4.2.2.</span> <span class="nav-text">第二步：修改两处配置项</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#%E7%AC%AC%E4%B8%89%E6%AD%A5%EF%BC%9A%E9%87%8D%E6%96%B0%E8%AE%A1%E7%AE%97%E5%B9%B6%E6%9B%BF%E6%8D%A2%E7%AC%AC%E4%B8%80%E8%A1%8C-MD5"><span class="nav-number">4.2.3.</span> <span class="nav-text">第三步：重新计算并替换第一行 MD5</span></a></li></ol></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%B0%8F%E7%BB%93"><span class="nav-number">5.</span> <span class="nav-text">小结</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%9B%B8%E5%85%B3%E9%98%85%E8%AF%BB"><span class="nav-number">6.</span> <span class="nav-text">相关阅读</span></a></li></ol></div>
+        </div>
+        <!--/noindex-->
+
+        <div class="site-overview-wrap sidebar-panel">
+          <div class="site-author animated" itemprop="author" itemscope itemtype="http://schema.org/Person">
+  <p class="site-author-name" itemprop="name">lefo</p>
+  <div class="site-description" itemprop="description">lefo.me，记录 Android、NDK、C++、Java、Kotlin、移动安全与逆向、Cocos2d-x 及开发工具折腾实战笔记。</div>
+</div>
+<div class="site-state-wrap animated">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+        <a href="/archives/">
+          <span class="site-state-item-count">51</span>
+          <span class="site-state-item-name">日志</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-categories">
+          <a href="/categories/">
+        <span class="site-state-item-count">15</span>
+        <span class="site-state-item-name">分类</span></a>
+      </div>
+      <div class="site-state-item site-state-tags">
+          <a href="/tags/">
+        <span class="site-state-item-count">52</span>
+        <span class="site-state-item-name">标签</span></a>
+      </div>
+  </nav>
+</div>
+
+
+        </div>
+      </div>
+    </div>
+
+    
+    <div class="sidebar-inner sidebar-blogroll">
+      <div class="links-of-blogroll animated">
+        <div class="links-of-blogroll-title"><i class="fa fa-globe fa-fw"></i>
+          链接
+        </div>
+        <ul class="links-of-blogroll-list">
+            <li class="links-of-blogroll-item">
+              <a href="https://mark.lefo.me/" title="https:&#x2F;&#x2F;mark.lefo.me&#x2F;" rel="noopener" target="_blank">常用站点</a>
+            </li>
+            <li class="links-of-blogroll-item">
+              <a href="http://www.niuquery.com/" title="http:&#x2F;&#x2F;www.niuquery.com&#x2F;" rel="noopener" target="_blank">20度</a>
+            </li>
+            <li class="links-of-blogroll-item">
+              <a href="/pages/pension" title="&#x2F;pages&#x2F;pension.html">在京退休</a>
+            </li>
+        </ul>
+      </div>
+    </div>
+  </aside>
+
+
+    </div>
+
+    <div class="main-inner post posts-expand">
+
+
+  
+
+
+<div class="post-block">
+  
+  
+
+  <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="zh-CN">
+    <link itemprop="mainEntityOfPage" href="https://lefo.me/2026/12/29/nx54-telnet-r013-fix/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/images/avatar.gif">
+      <meta itemprop="name" content="lefo">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="lefo的菜鸡实录">
+      <meta itemprop="description" content="lefo.me，记录 Android、NDK、C++、Java、Kotlin、移动安全与逆向、Cocos2d-x 及开发工具折腾实战笔记。">
+    </span>
+
+    <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
+      <meta itemprop="name" content="H3C NX54 R013&#x2F;R014 Telnet 永久开启（续）：停服后通过恢复配置开启 99 端口 | lefo的菜鸡实录">
+      <meta itemprop="description" content="承接上一篇 H3C NX54 R013&#x2F;R014 永久保留 Telnet 指南：记录刚升级新版固件后发现 H3C 疑似停服、输入正确调试口令也无法开启 99 端口的现象，以及因 hasonlined 未触发置 1 而通过修改 onlineupdate_hasonlined&#x3D;1 与 telnetenable&#x3D;enable 重算 MD5 恢复配置直接开启的实测方案。">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          H3C NX54 R013/R014 Telnet 永久开启（续）：停服后通过恢复配置开启 99 端口
+        </h1>
+
+        <div class="post-meta-container">
+          <div class="post-meta">
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar"></i>
+      </span>
+      <span class="post-meta-item-text">发表于</span>
+
+      <time title="创建时间：2026-12-29 23:15:00" itemprop="dateCreated datePublished" datetime="2026-12-29T23:15:00+08:00">2026-12-29</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar-check"></i>
+      </span>
+      <span class="post-meta-item-text">更新于</span>
+      <time title="修改时间：2026-12-30 10:23:02" itemprop="dateModified" datetime="2026-12-30T10:23:02+08:00">2026-12-30</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-folder"></i>
+      </span>
+      <span class="post-meta-item-text">分类于</span>
+        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+          <a href="/categories/nx54/" itemprop="url" rel="index"><span itemprop="name">nx54</span></a>
+        </span>
+    </span>
+
+  
+</div>
+
+            <div class="post-description">承接上一篇 H3C NX54 R013/R014 永久保留 Telnet 指南：记录刚升级新版固件后发现 H3C 疑似停服、输入正确调试口令也无法开启 99 端口的现象，以及因 hasonlined 未触发置 1 而通过修改 onlineupdate_hasonlined=1 与 telnetenable=enable 重算 MD5 恢复配置直接开启的实测方案。</div>
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody"><h2 id="前言"><a href="#前言" class="headerlink" title="前言"></a>前言</h2><p>接上一篇 <a href="/2026/12/17/nx54-telnet-r013-keep/">《H3C NX54 R013&#x2F;R014 固件永久保留 Telnet 开机自启指南》</a>，今天把手里刚升级到新版固件（R014）的机器折腾了一遍，又发现一个很有意思的新情况。</p>
+<p>首先，H3C 貌似已经断掉了 NX54 对应的在线服务器，这款路由器的官方生命周期差不多到头了——现在进路由后台点“版本检测”，已经不会再有任何最新版本提示。因为之前我备份过固件，所以固件还能离线升级。</p>
+<p>但随之而来的问题是：在这台刚升级的 R014 机器上，即使输入了正确的 Telnet 密码，也无法在 99 端口把 Telnet 开起来。大概率还是某个在线状态标记位没满足条件。不过实测发现，因为官方疑似停服加上是刚升级的机器，Flash 里的 <code>hasonlined</code> 压根没机会被写成 <code>1</code>；试了好几次，一直进不了固件，于是借用之前修改配置文件并重算 MD5 的办法，把 <code>onlineupdate_hasonlined=1</code> 和 <code>telnetenable=enable</code> 一起恢复进去，结果无需再走调试口令，99 端口的 Telnet 就直接开了。</p>
+<span id="more"></span>
+
+<hr>
+<h2 id="为什么通过恢复配置就能直接开启？（承接上一篇的发现）"><a href="#为什么通过恢复配置就能直接开启？（承接上一篇的发现）" class="headerlink" title="为什么通过恢复配置就能直接开启？（承接上一篇的发现）"></a>为什么通过恢复配置就能直接开启？（承接上一篇的发现）</h2><p>在上一篇 <a href="/2026/12/17/nx54-telnet-r013-keep/">永久保留 Telnet 指南</a> 里，我们理清楚了 R013 &#x2F; R014 开机拉起 <code>telnetd</code> 的联动逻辑：</p>
+<ul>
+<li>开机脚本只认两个条件：配置文件里 <code>telnetenable=enable</code>，且 Flash 硬件环境变量区里的 <code>hasonlined != 1</code>；</li>
+<li>平时路由器联网上线后，如果配置里的 <code>onlineupdate_hasonlined == 0</code>，固件就会同步把配置里的 <code>onlineupdate_hasonlined</code> 和 Flash 里的 <code>hasonlined</code> 都写成 <code>1</code>，导致以后重启不再启动 Telnet。</li>
+</ul>
+<p>这次折腾刚升级的机器，连上 Telnet 后我第一时间查了一下 Flash 环境变量：</p>
+<pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">fw_printenv hasonlined
+<span class="token comment"># 输出：## Error: "hasonlined" not defined</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span></span></code></pre>
+
+<p>结果一下子就把整条链路串起来了：</p>
+<ol>
+<li><strong>nx54做了什么，为什么这样</strong><ul>
+<li>工厂模式，默认开启telnet，这个咱们不管。</li>
+<li>未在线模式，为了安全，看门狗在发现时间是启动路由器10分钟之后，会主动把telnet关闭，且每次开启telnetd的时候，也会触发看门狗检测。</li>
+<li>已连过服务器模式，用户配置onlineupdate_hasonlined&#x3D;1，此时不会再进看门狗检测。</li>
+</ul>
+</li>
+<li><strong>停服带来的意外“福利”</strong>：因为这台机器是刚升上来的，而 H3C 的在线服务器疑似已经停了，路由器一直没能完成首次联网上线检测，所以 Flash 里的 <code>hasonlined</code> 始终没有被触发写成 <code>1</code>（保持 <code>not defined</code>）。既然 <code>hasonlined</code> 本来就不是 <code>1</code>，开机脚本看到配置里有 <code>telnetenable=enable</code> 就会直接拉起 99 端口的 <code>telnetd</code>，不需要再通过 Web 调试页的动态口令去手动开启。</li>
+<li><strong>3个条件，缺一不可</strong>：<ul>
+<li>已出厂，非工厂模式(这条应该大家都满足)</li>
+<li>onlineupdate_hasonlined&#x3D;0，也就是没有连过升级服务器，没有连过所以hasonlined也不会是1。如果连过，会把onlineupdate_hasonlined改为1的同时hasonlined也改为1</li>
+<li>hasonlined没有值，或者是0。经过我本次onlineupdate_hasonlined&#x3D;1的修改，一方面能规避停服后标记位未置 <code>1</code> 带来的未知拦截，另一方面按照上一篇的联动逻辑，提前把 <code>onlineupdate_hasonlined</code> 锁死成 <code>1</code>，就算以后官方服务器突然恢复了，联网也不会再去把 Flash 里的 <code>hasonlined</code> 写回 <code>1</code>，等于一步把「开启调试」和「重启不失效」同时搞定。</li>
+</ul>
+</li>
+<li><strong>还有什么办法</strong>：重启后10分钟内立即输入telnet指令，看门狗会放行，应该也能进telnet，但因为我调试的时候是刚下班，在公司远程弄的，等机子有网，且ddns更新完成时，早已经超10分钟了。</li>
+</ol>
+<h3 id="适用边界提醒"><a href="#适用边界提醒" class="headerlink" title="适用边界提醒"></a>适用边界提醒</h3><ul>
+<li><strong>刚升级（停服后）的新环境，或此前已执行过 <code>fw_setenv hasonlined</code> 清空标记的机器</strong>：Flash 里 <code>hasonlined</code> 不为 <code>1</code>，按本文通过管理后台恢复配置即可直接开启 99 端口并持久保留。</li>
+<li><strong>停服前就长期运行过 R013 &#x2F; R014 的老机器</strong>：Flash 里的 <code>hasonlined</code> 很可能早就被写入了 <code>1</code>（停服并不会自动清除已写入的环境变量）。如果照本文恢复配置重启后 99 端口依然没开，大概率就是被 <code>hasonlined=1</code> 拦住了，仍需结合上一篇 <a href="/2026/12/17/nx54-telnet-r013-keep/">永久保留 Telnet 指南</a> 的思路先清理环境变量。</li>
+</ul>
+<hr>
+
+<div class="post-in-article-ad">
+  <ins class="adsbygoogle"
+      style="display:block; text-align:center;"
+      data-ad-layout="in-article"
+      data-ad-format="fluid"
+      data-ad-client="ca-pub-6334086715606061"
+      data-ad-slot="5361823954"></ins>
+  <script>
+      (adsbygoogle = window.adsbygoogle || []).push({});
+  </script>
+</div>
+<h2 id="配置文件修改原理"><a href="#配置文件修改原理" class="headerlink" title="配置文件修改原理"></a>配置文件修改原理</h2><p>之前在 <a href="/2024/02/20/nx54-telnet/">H3C NX54路由器如何永久开telnet</a> 里介绍过，NX54 导出的备份配置文件是明文文本，结构非常简单：</p>
+<pre class="line-numbers language-text" data-language="text"><code class="language-text">&lt;32位小写md5>  /var/run/.tmpcfg
+&lt;固件版本标识>
+&lt;具体配置项...><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span></span></code></pre>
+
+<p>第一行记录了从第二行开始到文件末尾的 MD5 校验值。只要我们手动修改配置文件里的两个字段（<code>onlineupdate_hasonlined=1</code> 和 <code>telnetenable=enable</code>），再按同样的规则把 MD5 重新算一遍填回第一行，就能通过管理后台的“恢复配置”正常导入生效。</p>
+<blockquote>
+<p>说明：以下操作需先登录路由器管理后台，仅适用于对自己合法持有的 H3C NX54 设备在本地局域网进行配置与调试。</p>
+</blockquote>
+<hr>
+<h2 id="具体操作步骤"><a href="#具体操作步骤" class="headerlink" title="具体操作步骤"></a>具体操作步骤</h2><h3 id="方式一：使用本地配置生成器一键生成（推荐）"><a href="#方式一：使用本地配置生成器一键生成（推荐）" class="headerlink" title="方式一：使用本地配置生成器一键生成（推荐）"></a>方式一：使用本地配置生成器一键生成（推荐）</h3><p>之前的 <a href="/html/nx54config.html">NX54 开启 Telnet 配置生成器</a> 已经升级为纯前端 JS 字节级本地处理，文件不会上传到服务器（断网也能用），现在已经完整支持中文 Wi-Fi 名称、特殊符号和原始换行符，并且默认同时修改 <code>telnetenable=enable</code> 和 <code>onlineupdate_hasonlined=1</code>。</p>
+<ol>
+<li>登录路由器管理后台，进入「设备管理 → 基本管理 → 备份」，下载当前配置文件到本地，先复制留存一份原始副本。</li>
+<li>打开 <a href="/html/nx54config.html">NX54 开启 Telnet 配置生成器</a>，切换到「本地文件模式」，把备份文件拖进去，保持两项默认勾选。</li>
+<li>确认页面显示「原始文件 MD5 校验通过」后，点击「下载修改后的配置文件」。</li>
+<li>回到路由器后台「设备管理 → 恢复」，选择刚下载的新配置文件点恢复，等待重启完成即可直接连 99 端口：</li>
+</ol>
+<pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">telnet <span class="token operator">&lt;</span>路由器IP<span class="token operator">></span> <span class="token number">99</span><span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre>
+
+<hr>
+<h3 id="方式二：纯手动修改并重算-MD5"><a href="#方式二：纯手动修改并重算-MD5" class="headerlink" title="方式二：纯手动修改并重算 MD5"></a>方式二：纯手动修改并重算 MD5</h3><p>如果你想亲手核对每一处改动，也可以按下面的手动步骤处理：</p>
+<h4 id="第一步：备份原配置文件"><a href="#第一步：备份原配置文件" class="headerlink" title="第一步：备份原配置文件"></a>第一步：备份原配置文件</h4><ol>
+<li>登录路由器管理后台，进入「设备管理 → 基本管理 → 备份」，下载当前的配置文件到本地。</li>
+<li>先复制留存一份原始备份文件，避免改错格式导致需要重置重新配置宽带拨号等信息。</li>
+</ol>
+<h4 id="第二步：修改两处配置项"><a href="#第二步：修改两处配置项" class="headerlink" title="第二步：修改两处配置项"></a>第二步：修改两处配置项</h4><p>使用不会随意改变换行符的文本编辑器（如 VS Code、Notepad++ 等）打开配置文件，文件开头类似这样：</p>
+<pre class="line-numbers language-text" data-language="text"><code class="language-text">5f0521762cfa7553351d4173706b4c99  /var/run/.tmpcfg
+NX54/NX54V100R013
+....<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span></span></code></pre>
+
+<ol>
+<li>修改 <code>@onlineupdate</code> 中的 <code>onlineupdate_hasonlined</code></li>
+</ol>
+<p>在文件中搜索 <code>onlineupdate_hasonlined</code>，将其值改为 <code>1</code>：</p>
+<pre class="line-numbers language-text" data-language="text"><code class="language-text">@onlineupdate 
+#  
+  forceenablefalg=disable
+  onlineupdate_serverip=magic.h3c.com
+  onlineupdate_serverport=443
+  onlineupdate_hasonlined=1
+# <span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+
+<ol start="2">
+<li>修改 <code>@telnet</code> 中的 <code>telnetenable</code></li>
+</ol>
+<p>继续搜索 <code>telnetenable=</code>，将其值改为 <code>enable</code>（与之前 <a href="/2024/02/20/nx54-telnet/">nx54-telnet</a> 中的改法一致）：</p>
+<pre class="line-numbers language-text" data-language="text"><code class="language-text">@telnet
+#
+    telnetenable=enable<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span></span></code></pre>
+
+<p>改完这两处后保存文件。</p>
+<h4 id="第三步：重新计算并替换第一行-MD5"><a href="#第三步：重新计算并替换第一行-MD5" class="headerlink" title="第三步：重新计算并替换第一行 MD5"></a>第三步：重新计算并替换第一行 MD5</h4><p>这一步完全沿用之前文章的 MD5 生成方法：</p>
+<ol>
+<li>记下并删除第一行（整行 <code>&lt;旧md5&gt;  /var/run/.tmpcfg</code>），只保留从第二行固件版本号（如 <code>NX54/...</code>）开始到文件末尾的所有内容，保存文件。</li>
+<li>打开站内 <a href="/html/filemd5.html">文件md5计算</a>（纯本地浏览器计算，不会上传任何配置内容；也可以直接在电脑终端用 <code>md5sum</code> &#x2F; <code>md5</code> 命令计算），计算这个去掉第一行后的配置文件的 MD5 值。</li>
+<li>把第一行补回文件最顶部，用刚刚算出的 32 位小写 MD5 替换原 MD5（保留中间空格和后面的 <code>/var/run/.tmpcfg</code>）：</li>
+</ol>
+<pre class="line-numbers language-text" data-language="text"><code class="language-text">&lt;新算出的32位小写md5>  /var/run/.tmpcfg
+NX54/NX54V100R013
+...
+@onlineupdate 
+#  
+  forceenablefalg=disable
+  onlineupdate_serverip=magic.h3c.com
+  onlineupdate_serverport=443
+  onlineupdate_hasonlined=1
+# 
+...
+@telnet
+#
+    telnetenable=enable
+...<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+
+<ol start="4">
+<li>保存最终的配置文件。</li>
+</ol>
+<blockquote>
+<p>小技巧：动手改配置前，可以先拿原备份文件删除第一行算一次 MD5，确认算出来的结果与原第一行完全一致，这样就能排除编辑器换行符（LF&#x2F;CRLF）或编码差异导致的校验失败。</p>
+</blockquote>
+<ol start="5">
+<li>「设备管理 → 恢复」。等待路由器应用配置并重启完成后，99 端口的 Telnet 就直接打开了，在局域网终端测试连接即可</li>
+</ol>
+<hr>
+<h2 id="小结"><a href="#小结" class="headerlink" title="小结"></a>小结</h2><p>H3C 停服意外让刚升级到 R013 &#x2F; R014 的机器避开了 <code>hasonlined=1</code> 的硬件标记写入，虽然导致原调试口令开启方式失效，但也让我们通过管理后台恢复配置（<code>onlineupdate_hasonlined=1</code> + <code>telnetenable=enable</code>）直接开启了 99 端口，并且省去了再进 Shell 手动 <code>fw_setenv</code> 的步骤，算是这折腾telnet圆满收尾了。其实还有一自启动运行shell的技巧，我的iptable就是靠它运行，下回再说吧。</p>
+<p>说真的，一开始我输入telnet ip 99的时候，登录不进去，我都愣住了，幸好之前有发现，尝试改配置，意外成功了。</p>
+<hr>
+<h2 id="相关阅读"><a href="#相关阅读" class="headerlink" title="相关阅读"></a>相关阅读</h2><ul>
+<li><a href="/2026/12/17/nx54-telnet-r013-keep/">H3C NX54 R013&#x2F;R014 固件永久保留 Telnet 开机自启指南（重启不失效）</a></li>
+<li><a href="/2024/02/20/nx54-telnet/">H3C NX54 路由器如何永久开 telnet，永久关闭 ipv6 防火墙</a></li>
+<li><a href="/2026/09/15/nx54-telnet-r013/">说说 NX54 新 Telnet</a></li>
+<li><a href="/2024/11/10/nx54-ip6tables/">H3C NX54 不关 ipv6 防火墙，允许外网访问内网</a></li>
+<li><a href="/2025/11/04/h3c-no-update/">nx54 你别升级了</a></li>
+</ul>
+
+    </div>
+
+    
+    
+    
+
+    <footer class="post-footer">
+          <div class="post-tags">
+              <a href="/tags/h3c/" rel="tag"># h3c</a>
+              <a href="/tags/nx54/" rel="tag"># nx54</a>
+              <a href="/tags/openwrt/" rel="tag"># openwrt</a>
+              <a href="/tags/telnet/" rel="tag"># telnet</a>
+          </div>
+
+        
+
+          <div class="post-nav">
+            <div class="post-nav-item">
+                <a href="/2026/12/24/tart-vm-android-build-isolation/" rel="prev" title="用 Tart + Packer 隔离 Cocos&#x2F;Android 打包环境（macOS 虚拟机全自动离线方案）">
+                  <i class="fa fa-angle-left"></i> 用 Tart + Packer 隔离 Cocos/Android 打包环境（macOS 虚拟机全自动离线方案）
+                </a>
+            </div>
+            <div class="post-nav-item">
+            </div>
+          </div>
+    </footer>
+  </article>
+</div>
+
+
+
+
+
+
+</div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+
+  <div class="copyright">
+    &copy; 
+    <span itemprop="copyrightYear">2026</span>
+    <span class="with-love">
+      <i class="fa fa-heart"></i>
+    </span>
+    <span class="author" itemprop="copyrightHolder">lefo</span>
+  </div>
+  <div class="powered-by">由 <a href="https://hexo.io/" rel="noopener" target="_blank">Hexo</a> & <a href="https://theme-next.js.org/" rel="noopener" target="_blank">NexT.Gemini</a> 强力驱动
+  </div>
+
+    </div>
+  </footer>
+
+  
+  <div class="toggle sidebar-toggle" role="button">
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+  </div>
+  <div class="back-to-top" role="button" aria-label="返回顶部">
+    <i class="fa fa-arrow-up fa-lg"></i>
+    <span>0%</span>
+  </div>
+  <div class="reading-progress-bar"></div>
+
+<noscript>
+  <div class="noscript-warning">Theme NexT works best with JavaScript enabled</div>
+</noscript>
+
+</body>
+</html>

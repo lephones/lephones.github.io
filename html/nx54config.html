@@ -1,0 +1,1084 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>H3C NX54 开启 Telnet 配置文件本地生成器 | lefo.me</title>
+    <meta name="description" content="H3C NX54 路由器开启 Telnet 与 R013/R014 停服修复在线工具：纯前端 JS 字节级本地处理，无需上传文件，100% 兼容中文与特殊字符，自动修改配置、重算 MD5 并一键下载。">
+    <link rel="canonical" href="https://lefo.me/html/nx54config.html">
+    <style>
+        :root {
+            --bg: #f5f7fa;
+            --card: #ffffff;
+            --text: #1f2937;
+            --muted: #6b7280;
+            --border: #e5e7eb;
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --success: #16a34a;
+            --success-bg: #f0fdf4;
+            --success-border: #bbf7d0;
+            --warn: #b45309;
+            --warn-bg: #fffbeb;
+            --warn-border: #fde68a;
+            --danger: #dc2626;
+            --danger-bg: #fef2f2;
+            --danger-border: #fecaca;
+            --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 24px 16px 48px;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+        }
+
+        .page {
+            max-width: 1120px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 300px;
+            gap: 20px;
+            align-items: start;
+        }
+
+        @media (max-width: 900px) {
+            .page {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+        }
+
+        .header {
+            margin-bottom: 18px;
+        }
+
+        .header h1 {
+            margin: 0 0 8px;
+            font-size: 22px;
+            line-height: 1.35;
+        }
+
+        .subtitle {
+            margin: 0;
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        .badge-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 3px 10px;
+            border-radius: 999px;
+            font-size: 12px;
+            background: #eff6ff;
+            color: #1d4ed8;
+            border: 1px solid #dbeafe;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 8px;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 18px;
+        }
+
+        .tab-btn {
+            appearance: none;
+            background: none;
+            border: none;
+            border-bottom: 2px solid transparent;
+            padding: 10px 14px;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--muted);
+            cursor: pointer;
+            margin-bottom: -1px;
+        }
+
+        .tab-btn.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+        }
+
+        .panel {
+            display: none;
+        }
+
+        .panel.active {
+            display: block;
+        }
+
+        .options {
+            background: #f9fafb;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 14px 16px;
+            margin-bottom: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .option-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .option-item input[type="checkbox"] {
+            margin-top: 4px;
+            width: 16px;
+            height: 16px;
+            cursor: pointer;
+        }
+
+        .option-desc {
+            display: block;
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        .dropzone {
+            border: 2px dashed #cbd5e1;
+            border-radius: 12px;
+            padding: 32px 20px;
+            text-align: center;
+            background: #f8fafc;
+            cursor: pointer;
+            transition: border-color 0.15s, background 0.15s;
+        }
+
+        .dropzone:hover,
+        .dropzone.dragover {
+            border-color: var(--primary);
+            background: #eff6ff;
+        }
+
+        .dropzone-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+
+        .dropzone-hint {
+            font-size: 13px;
+            color: var(--muted);
+        }
+
+        .dropzone input[type="file"] {
+            display: none;
+        }
+
+        .result-box {
+            margin-top: 18px;
+            display: none;
+        }
+
+        .result-box.visible {
+            display: block;
+        }
+
+        .alert {
+            border-radius: 8px;
+            padding: 12px 14px;
+            font-size: 13px;
+            margin-bottom: 14px;
+            border: 1px solid transparent;
+        }
+
+        .alert.success {
+            background: var(--success-bg);
+            border-color: var(--success-border);
+            color: #166534;
+        }
+
+        .alert.warn {
+            background: var(--warn-bg);
+            border-color: var(--warn-border);
+            color: var(--warn);
+        }
+
+        .alert.danger {
+            background: var(--danger-bg);
+            border-color: var(--danger-border);
+            color: var(--danger);
+        }
+
+        .meta-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        @media (max-width: 600px) {
+            .meta-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .meta-item {
+            background: #f9fafb;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 10px 12px;
+        }
+
+        .meta-label {
+            font-size: 12px;
+            color: var(--muted);
+            margin-bottom: 3px;
+        }
+
+        .meta-value {
+            font-family: var(--mono);
+            font-size: 13px;
+            word-break: break-all;
+        }
+
+        .changes-list {
+            margin: 0 0 16px;
+            padding-left: 18px;
+            font-size: 13px;
+            color: var(--text);
+        }
+
+        .changes-list li {
+            margin-bottom: 4px;
+        }
+
+        .code-line {
+            font-family: var(--mono);
+            font-size: 13px;
+            background: #111827;
+            color: #f9fafb;
+            padding: 10px 12px;
+            border-radius: 8px;
+            word-break: break-all;
+            margin-bottom: 16px;
+        }
+
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .btn {
+            appearance: none;
+            border: 1px solid transparent;
+            border-radius: 8px;
+            padding: 10px 16px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.15s, border-color 0.15s;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: #ffffff;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-hover);
+        }
+
+        .btn-secondary {
+            background: #ffffff;
+            color: var(--text);
+            border-color: var(--border);
+        }
+
+        .btn-secondary:hover {
+            background: #f9fafb;
+        }
+
+        .steps {
+            margin-top: 22px;
+            padding-top: 18px;
+            border-top: 1px solid var(--border);
+            font-size: 13px;
+            color: var(--muted);
+        }
+
+        .steps h2 {
+            margin: 0 0 8px;
+            font-size: 15px;
+            color: var(--text);
+        }
+
+        .steps ol {
+            margin: 0;
+            padding-left: 18px;
+        }
+
+        .steps li {
+            margin-bottom: 4px;
+        }
+
+        .steps a {
+            color: var(--primary);
+            text-decoration: none;
+        }
+
+        .steps a:hover {
+            text-decoration: underline;
+        }
+
+        .text-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+        }
+
+        @media (max-width: 720px) {
+            .text-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 260px;
+            padding: 10px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-family: var(--mono);
+            font-size: 12px;
+            resize: vertical;
+        }
+
+        .field-label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .reward-card {
+            text-align: center;
+        }
+
+        .reward-card h3 {
+            margin: 0 0 6px;
+            font-size: 15px;
+        }
+
+        .reward-card p {
+            margin: 0 0 12px;
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        .reward-img {
+            max-width: 220px;
+            width: 100%;
+            height: auto;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #111827;
+            color: #ffffff;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 13px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s;
+            z-index: 1000;
+        }
+
+        .toast.show {
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+    <div class="page">
+        <main class="card">
+            <div class="header">
+                <h1>H3C NX54 开启 Telnet 配置生成器</h1>
+                <p class="subtitle">纯浏览器本地 JavaScript 字节级修改配置并重算 MD5，文件不上传服务器，断网也可直接使用。</p>
+                <div class="badge-row">
+                    <span class="badge">纯前端本地运算</span>
+                    <span class="badge">无损兼容中文 / 特殊符号</span>
+                    <span class="badge">保留原始换行符</span>
+                    <span class="badge">支持 R012 / R013 / R014</span>
+                </div>
+            </div>
+
+            <div class="tabs" role="tablist">
+                <button class="tab-btn active" type="button" data-tab="file">本地文件模式（推荐）</button>
+                <button class="tab-btn" type="button" data-tab="text">纯文本模式（旧版兼容）</button>
+            </div>
+
+            <div class="options">
+                <label class="option-item">
+                    <input type="checkbox" id="optTelnet" checked>
+                    <span>
+                        <strong>开启 Telnet（<code>telnetenable=enable</code>）</strong>
+                        <span class="option-desc">将配置中的 <code>telnetenable=...</code> 修改为 <code>telnetenable=enable</code></span>
+                    </span>
+                </label>
+                <label class="option-item">
+                    <input type="checkbox" id="optOnline" checked>
+                    <span>
+                        <strong>R013 / R014 停服配置修复（<code>onlineupdate_hasonlined=1</code>）</strong>
+                        <span class="option-desc">将 <code>@onlineupdate</code> 下的 <code>onlineupdate_hasonlined=...</code> 改为 <code>1</code>（旧版固件若无该字段会自动跳过）</span>
+                    </span>
+                </label>
+            </div>
+
+            <!-- 文件模式 -->
+            <section id="panel-file" class="panel active">
+                <label class="dropzone" id="dropzone" for="fileInput">
+                    <div class="dropzone-title">点击选择或拖拽 NX54 备份配置文件到这里</div>
+                    <div class="dropzone-hint">支持任意编码（UTF-8 / GBK 等）与中文 Wi-Fi 名称，自动校验原始 MD5 并生成可下载文件</div>
+                    <input type="file" id="fileInput">
+                </label>
+
+                <div id="fileResult" class="result-box">
+                    <div id="verifyAlert" class="alert"></div>
+
+                    <div class="meta-grid">
+                        <div class="meta-item">
+                            <div class="meta-label">文件名 / 大小 / 换行符</div>
+                            <div class="meta-value" id="metaFile">-</div>
+                        </div>
+                        <div class="meta-item">
+                            <div class="meta-label">原始首行 MD5 → 修改后新 MD5</div>
+                            <div class="meta-value" id="metaMd5">-</div>
+                        </div>
+                    </div>
+
+                    <ul id="changesList" class="changes-list"></ul>
+
+                    <div class="field-label">生成的新首行：</div>
+                    <div class="code-line" id="newFirstLine">-</div>
+
+                    <div class="actions">
+                        <button type="button" class="btn btn-primary" id="downloadBtn">下载修改后的配置文件</button>
+                        <button type="button" class="btn btn-secondary" id="copyFirstLineBtn">复制新首行</button>
+                        <button type="button" class="btn btn-secondary" id="copyMd5Btn">仅复制新 MD5</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 旧版文本模式 -->
+            <section id="panel-text" class="panel">
+                <div class="alert warn">
+                    提示：文本复制粘贴方式容易因编辑器编码或换行符转换导致 MD5 不一致，含中文配置请优先使用上方的「本地文件模式」。
+                </div>
+                <div class="text-grid">
+                    <div>
+                        <label class="field-label" for="inputText">原始配置文本：</label>
+                        <textarea id="inputText" placeholder="粘贴路由器备份文件内容..."></textarea>
+                    </div>
+                    <div>
+                        <label class="field-label" for="resultText">生成的新配置文本：</label>
+                        <textarea id="resultText" readonly placeholder="自动生成结果..."></textarea>
+                    </div>
+                </div>
+                <div class="actions" style="margin-top: 12px;">
+                    <button type="button" class="btn btn-primary" id="copyTextResultBtn">复制生成结果</button>
+                    <button type="button" class="btn btn-secondary" id="downloadTextResultBtn">导出为配置文件</button>
+                </div>
+                <div class="meta-value" id="textMd5Info" style="margin-top: 10px; color: var(--muted);"></div>
+            </section>
+
+            <div class="steps">
+                <h2>使用步骤与相关教程</h2>
+                <ol>
+                    <li>登录路由器管理后台 →「设备管理 → 基本管理 → 备份」，下载配置文件并保留一份原始副本。</li>
+                    <li>将备份文件拖入上方「本地文件模式」，确认原始 MD5 校验通过后，点击「下载修改后的配置文件」。</li>
+                    <li>回到管理后台 →「从文件中恢复设置信息」，选择新下载的文件点击恢复，等待重启即可。</li>
+                </ol>
+                <p style="margin: 10px 0 0;">
+                    相关文章：
+                    <a href="/2024/02/20/nx54-telnet/">H3C NX54 永久开 Telnet</a> ·
+                    <a href="/2026/12/17/nx54-telnet-r013-keep/">R013/R014 永久保留 Telnet</a> ·
+                    <a href="/2026/12/29/nx54-telnet-r013-fix/">R013/R014 停服后通过恢复配置开启 99 端口（续）</a>
+                </p>
+            </div>
+        </main>
+
+        <aside class="sidebar">
+            <div class="card">
+                <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6334086715606061"
+                    crossorigin="anonymous"></script>
+                <!-- 纵向大自适应 -->
+                <ins class="adsbygoogle"
+                    style="display:block"
+                    data-ad-client="ca-pub-6334086715606061"
+                    data-ad-slot="9682316267"
+                    data-ad-format="auto"
+                    data-full-width-responsive="true"></ins>
+                <script>
+                    (adsbygoogle = window.adsbygoogle || []).push({});
+                </script>
+            </div>
+
+            <div class="card reward-card">
+                <h3>觉得有用欢迎赞赏</h3>
+                <p>工具完全免费且本地运行，感谢支持</p>
+                <img class="reward-img" src="/image/pay/wx_reward_small.png" alt="微信赞赏码">
+            </div>
+        </aside>
+    </div>
+
+    <div id="toast" class="toast"></div>
+
+    <script>
+        (function () {
+            'use strict';
+
+            // ===== 零依赖纯字节 MD5（RFC 1321，直接操作 Uint8Array，不经 UTF-16 字符串） =====
+            var MD5_K = new Uint32Array([
+                0xd76aa478, 0xe8c7b756, 0x242070db, 0xc1bdceee,
+                0xf57c0faf, 0x4787c62a, 0xa8304613, 0xfd469501,
+                0x698098d8, 0x8b44f7af, 0xffff5bb1, 0x895cd7be,
+                0x6b901122, 0xfd987193, 0xa679438e, 0x49b40821,
+                0xf61e2562, 0xc040b340, 0x265e5a51, 0xe9b6c7aa,
+                0xd62f105d, 0x02441453, 0xd8a1e681, 0xe7d3fbc8,
+                0x21e1cde6, 0xc33707d6, 0xf4d50d87, 0x455a14ed,
+                0xa9e3e905, 0xfcefa3f8, 0x676f02d9, 0x8d2a4c8a,
+                0xfffa3942, 0x8771f681, 0x6d9d6122, 0xfde5380c,
+                0xa4beea44, 0x4bdecfa9, 0xf6bb4b60, 0xbebfbc70,
+                0x289b7ec6, 0xeaa127fa, 0xd4ef3085, 0x04881d05,
+                0xd9d4d039, 0xe6db99e5, 0x1fa27cf8, 0xc4ac5665,
+                0xf4292244, 0x432aff97, 0xab9423a7, 0xfc93a039,
+                0x655b59c3, 0x8f0ccc92, 0xffeff47d, 0x85845dd1,
+                0x6fa87e4f, 0xfe2ce6e0, 0xa3014314, 0x4e0811a1,
+                0xf7537e82, 0xbd3af235, 0x2ad7d2bb, 0xeb86d391
+            ]);
+
+            var MD5_S = [
+                7, 12, 17, 22, 7, 12, 17, 22, 7, 12, 17, 22, 7, 12, 17, 22,
+                5, 9, 14, 20, 5, 9, 14, 20, 5, 9, 14, 20, 5, 9, 14, 20,
+                4, 11, 16, 23, 4, 11, 16, 23, 4, 11, 16, 23, 4, 11, 16, 23,
+                6, 10, 15, 21, 6, 10, 15, 21, 6, 10, 15, 21, 6, 10, 15, 21
+            ];
+
+            function md5Bytes(bytes) {
+                var origLen = bytes.length;
+                var paddedLen = (((origLen + 8) >>> 6) + 1) << 6;
+                var buf = new Uint8Array(paddedLen);
+                buf.set(bytes);
+                buf[origLen] = 0x80;
+
+                var view = new DataView(buf.buffer);
+                var bitLenLow = (origLen << 3) >>> 0;
+                var bitLenHigh = Math.floor(origLen / 0x20000000) >>> 0;
+                view.setUint32(paddedLen - 8, bitLenLow, true);
+                view.setUint32(paddedLen - 4, bitLenHigh, true);
+
+                var a0 = 0x67452301;
+                var b0 = 0xefcdab89;
+                var c0 = 0x98badcfe;
+                var d0 = 0x10325476;
+                var M = new Uint32Array(16);
+
+                for (var offset = 0; offset < paddedLen; offset += 64) {
+                    for (var j = 0; j < 16; j++) {
+                        M[j] = view.getUint32(offset + j * 4, true);
+                    }
+                    var A = a0, B = b0, C = c0, D = d0;
+                    for (var i = 0; i < 64; i++) {
+                        var F, g;
+                        if (i < 16) {
+                            F = (B & C) | ((~B) & D);
+                            g = i;
+                        } else if (i < 32) {
+                            F = (D & B) | ((~D) & C);
+                            g = (5 * i + 1) & 15;
+                        } else if (i < 48) {
+                            F = B ^ C ^ D;
+                            g = (3 * i + 5) & 15;
+                        } else {
+                            F = C ^ (B | (~D));
+                            g = (7 * i) & 15;
+                        }
+                        var temp = (A + F + MD5_K[i] + M[g]) >>> 0;
+                        var shift = MD5_S[i];
+                        var rotated = ((temp << shift) | (temp >>> (32 - shift))) >>> 0;
+                        A = D;
+                        D = C;
+                        C = B;
+                        B = (B + rotated) >>> 0;
+                    }
+                    a0 = (a0 + A) >>> 0;
+                    b0 = (b0 + B) >>> 0;
+                    c0 = (c0 + C) >>> 0;
+                    d0 = (d0 + D) >>> 0;
+                }
+
+                return toHexLE(a0) + toHexLE(b0) + toHexLE(c0) + toHexLE(d0);
+            }
+
+            function toHexLE(n) {
+                var out = '';
+                for (var i = 0; i < 4; i++) {
+                    var b = (n >>> (i * 8)) & 0xff;
+                    out += (b < 16 ? '0' : '') + b.toString(16);
+                }
+                return out;
+            }
+
+            function asciiToBytes(str) {
+                var out = new Uint8Array(str.length);
+                for (var i = 0; i < str.length; i++) {
+                    out[i] = str.charCodeAt(i) & 0xff;
+                }
+                return out;
+            }
+
+            function bytesToAscii(bytes) {
+                var out = '';
+                for (var i = 0; i < bytes.length; i++) {
+                    out += String.fromCharCode(bytes[i]);
+                }
+                return out;
+            }
+
+            function concatBytes(chunks) {
+                var total = 0;
+                for (var i = 0; i < chunks.length; i++) total += chunks[i].length;
+                var out = new Uint8Array(total);
+                var offset = 0;
+                for (var j = 0; j < chunks.length; j++) {
+                    out.set(chunks[j], offset);
+                    offset += chunks[j].length;
+                }
+                return out;
+            }
+
+            // ===== 字节级配置解析与替换（不破坏任何 GBK/UTF-8 中文与原始换行符） =====
+            function processConfigBytes(rawBytes, options) {
+                var firstLf = -1;
+                for (var i = 0; i < rawBytes.length; i++) {
+                    if (rawBytes[i] === 0x0a) {
+                        firstLf = i;
+                        break;
+                    }
+                }
+                if (firstLf === -1) {
+                    return { error: '未检测到多行配置结构（文件缺少换行符），请确认选择的是 NX54 备份配置文件。' };
+                }
+
+                var firstLineBytes = rawBytes.subarray(0, firstLf + 1);
+                var isCRLF = firstLf > 0 && rawBytes[firstLf - 1] === 0x0d;
+                var firstLineRawNoEol = firstLineBytes.subarray(0, isCRLF ? firstLf - 1 : firstLf);
+                var firstLineStr = bytesToAscii(firstLineRawNoEol);
+                var md5Match = firstLineStr.match(/^([0-9a-fA-F]{32})(\s+.*)?$/);
+
+                var origHeaderMd5 = md5Match ? md5Match[1].toLowerCase() : null;
+                // 若首行不是 32 位 MD5，则将整个文件视为正文（方便已手动删掉首行的文件直接补全首行）
+                var bodyBytes = origHeaderMd5 !== null ? rawBytes.subarray(firstLf + 1) : rawBytes;
+                var origBodyMd5 = md5Bytes(bodyBytes);
+                var origVerified = origHeaderMd5 !== null && origHeaderMd5 === origBodyMd5;
+
+                // 准备需要替换的规则
+                var rules = [];
+                if (options.enableTelnet) {
+                    rules.push({
+                        key: 'telnetenable',
+                        prefix: asciiToBytes('telnetenable='),
+                        newVal: asciiToBytes('enable'),
+                        newValStr: 'enable',
+                        hits: []
+                    });
+                }
+                if (options.enableOnline) {
+                    rules.push({
+                        key: 'onlineupdate_hasonlined',
+                        prefix: asciiToBytes('onlineupdate_hasonlined='),
+                        newVal: asciiToBytes('1'),
+                        newValStr: '1',
+                        hits: []
+                    });
+                }
+
+                // 逐行扫描 bodyBytes，仅替换命中行的 ASCII 值，其余字节原样保留
+                var outChunks = [];
+                var lineStart = 0;
+                while (lineStart < bodyBytes.length) {
+                    var lf = lineStart;
+                    while (lf < bodyBytes.length && bodyBytes[lf] !== 0x0a) lf++;
+                    var hasLf = lf < bodyBytes.length;
+                    var lineEnd = hasLf ? lf + 1 : bodyBytes.length;
+                    var contentEnd = hasLf ? lf : bodyBytes.length;
+                    if (contentEnd > lineStart && bodyBytes[contentEnd - 1] === 0x0d) {
+                        contentEnd--;
+                    }
+
+                    // 跳过行首空格 / Tab
+                    var p = lineStart;
+                    while (p < contentEnd && (bodyBytes[p] === 0x20 || bodyBytes[p] === 0x09)) p++;
+
+                    var matchedRule = null;
+                    for (var r = 0; r < rules.length; r++) {
+                        var pref = rules[r].prefix;
+                        if (contentEnd - p >= pref.length) {
+                            var ok = true;
+                            for (var k = 0; k < pref.length; k++) {
+                                if (bodyBytes[p + k] !== pref[k]) {
+                                    ok = false;
+                                    break;
+                                }
+                            }
+                            if (ok) {
+                                matchedRule = rules[r];
+                                break;
+                            }
+                        }
+                    }
+
+                    if (matchedRule) {
+                        var valStart = p + matchedRule.prefix.length;
+                        var oldValStr = bytesToAscii(bodyBytes.subarray(valStart, contentEnd));
+                        matchedRule.hits.push(oldValStr);
+
+                        outChunks.push(bodyBytes.subarray(lineStart, valStart));
+                        outChunks.push(matchedRule.newVal);
+                        outChunks.push(bodyBytes.subarray(contentEnd, lineEnd));
+                    } else {
+                        outChunks.push(bodyBytes.subarray(lineStart, lineEnd));
+                    }
+
+                    lineStart = lineEnd;
+                }
+
+                var newBodyBytes = concatBytes(outChunks);
+                var newMd5 = md5Bytes(newBodyBytes);
+                var newMd5Bytes = asciiToBytes(newMd5);
+
+                var eol = isCRLF ? '\r\n' : '\n';
+                var newFirstLineBytes;
+                if (origHeaderMd5 !== null) {
+                    newFirstLineBytes = new Uint8Array(firstLineBytes.length);
+                    newFirstLineBytes.set(firstLineBytes);
+                    newFirstLineBytes.set(newMd5Bytes, 0);
+                } else {
+                    newFirstLineBytes = asciiToBytes(newMd5 + '  /var/run/.tmpcfg' + eol);
+                }
+
+                var finalBytes = concatBytes([newFirstLineBytes, newBodyBytes]);
+
+                var newFirstLineDisplay = origHeaderMd5 !== null
+                    ? newMd5 + (md5Match[2] || '')
+                    : newMd5 + '  /var/run/.tmpcfg';
+
+                return {
+                    origHeaderMd5: origHeaderMd5,
+                    origBodyMd5: origBodyMd5,
+                    origVerified: origVerified,
+                    newMd5: newMd5,
+                    isCRLF: isCRLF,
+                    rules: rules,
+                    newFirstLineDisplay: newFirstLineDisplay,
+                    finalBytes: finalBytes
+                };
+            }
+
+            // ===== DOM 交互 =====
+            var state = {
+                fileName: '',
+                rawBytes: null,
+                lastResult: null
+            };
+
+            var fileInput = document.getElementById('fileInput');
+            var dropzone = document.getElementById('dropzone');
+            var optTelnet = document.getElementById('optTelnet');
+            var optOnline = document.getElementById('optOnline');
+            var fileResult = document.getElementById('fileResult');
+            var verifyAlert = document.getElementById('verifyAlert');
+            var metaFile = document.getElementById('metaFile');
+            var metaMd5 = document.getElementById('metaMd5');
+            var changesList = document.getElementById('changesList');
+            var newFirstLine = document.getElementById('newFirstLine');
+            var downloadBtn = document.getElementById('downloadBtn');
+            var copyFirstLineBtn = document.getElementById('copyFirstLineBtn');
+            var copyMd5Btn = document.getElementById('copyMd5Btn');
+
+            var inputText = document.getElementById('inputText');
+            var resultText = document.getElementById('resultText');
+            var textMd5Info = document.getElementById('textMd5Info');
+            var copyTextResultBtn = document.getElementById('copyTextResultBtn');
+            var downloadTextResultBtn = document.getElementById('downloadTextResultBtn');
+            var toastEl = document.getElementById('toast');
+            var toastTimer = null;
+
+            function showToast(msg) {
+                toastEl.textContent = msg;
+                toastEl.classList.add('show');
+                clearTimeout(toastTimer);
+                toastTimer = setTimeout(function () {
+                    toastEl.classList.remove('show');
+                }, 2000);
+            }
+
+            function copyText(text, successMsg) {
+                if (!text) return;
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(text).then(function () {
+                        showToast(successMsg);
+                    }, function () {
+                        fallbackCopy(text, successMsg);
+                    });
+                } else {
+                    fallbackCopy(text, successMsg);
+                }
+            }
+
+            function fallbackCopy(text, successMsg) {
+                var ta = document.createElement('textarea');
+                ta.value = text;
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand('copy');
+                document.body.removeChild(ta);
+                showToast(successMsg);
+            }
+
+            function formatBytes(n) {
+                if (n < 1024) return n + ' B';
+                if (n < 1024 * 1024) return (n / 1024).toFixed(2) + ' KB';
+                return (n / (1024 * 1024)).toFixed(2) + ' MB';
+            }
+
+            function buildDownloadName(origName) {
+                if (!origName) return 'nx54_telnet.cfg';
+                var dot = origName.lastIndexOf('.');
+                if (dot > 0) {
+                    return origName.slice(0, dot) + '_telnet' + origName.slice(dot);
+                }
+                return origName + '_telnet';
+            }
+
+            function getOptions() {
+                return {
+                    enableTelnet: optTelnet.checked,
+                    enableOnline: optOnline.checked
+                };
+            }
+
+            function renderFileResult() {
+                if (!state.rawBytes) return;
+                var res = processConfigBytes(state.rawBytes, getOptions());
+                state.lastResult = res;
+                fileResult.classList.add('visible');
+
+                if (res.error) {
+                    verifyAlert.className = 'alert danger';
+                    verifyAlert.textContent = res.error;
+                    downloadBtn.disabled = true;
+                    return;
+                }
+
+                downloadBtn.disabled = false;
+                if (res.origVerified) {
+                    verifyAlert.className = 'alert success';
+                    verifyAlert.textContent = '原始文件 MD5 校验通过（字节 100% 匹配，中文与特殊符号已无损保留），可直接下载用于后台恢复。';
+                } else if (res.origHeaderMd5) {
+                    verifyAlert.className = 'alert warn';
+                    verifyAlert.textContent = '注意：原文件首行 MD5（' + res.origHeaderMd5 + '）与正文实测 MD5（' + res.origBodyMd5 + '）不一致，请确认选择的是未修改过的路由器原始备份文件；本次已按当前正文重算新 MD5。';
+                } else {
+                    verifyAlert.className = 'alert warn';
+                    verifyAlert.textContent = '注意：未在第一行识别到标准 32 位 MD5 摘要，请确认文件格式是否为 NX54 配置文件。';
+                }
+
+                metaFile.textContent = state.fileName + ' · ' + formatBytes(state.rawBytes.length) + ' · ' + (res.isCRLF ? 'CRLF' : 'LF');
+                metaMd5.textContent = (res.origHeaderMd5 || '无') + ' → ' + res.newMd5;
+                newFirstLine.textContent = res.newFirstLineDisplay;
+
+                changesList.innerHTML = '';
+                if (res.rules.length === 0) {
+                    var liNone = document.createElement('li');
+                    liNone.textContent = '未勾选修改项：仅重算文件 MD5（未改动任何配置内容）。';
+                    changesList.appendChild(liNone);
+                } else {
+                    res.rules.forEach(function (rule) {
+                        var li = document.createElement('li');
+                        if (rule.hits.length > 0) {
+                            li.textContent = rule.key + '：已修改 ' + rule.hits.length + ' 处（原值 ' + rule.hits.join(', ') + ' → ' + rule.newValStr + '）';
+                        } else {
+                            li.textContent = rule.key + '：未在配置中找到该项，已自动跳过（旧固件可能不含此项）';
+                        }
+                        changesList.appendChild(li);
+                    });
+                }
+            }
+
+            function handleFile(file) {
+                if (!file) return;
+                state.fileName = file.name;
+                var reader = new FileReader();
+                reader.onload = function (e) {
+                    state.rawBytes = new Uint8Array(e.target.result);
+                    renderFileResult();
+                };
+                reader.readAsArrayBuffer(file);
+            }
+
+            fileInput.addEventListener('change', function () {
+                if (fileInput.files && fileInput.files[0]) {
+                    handleFile(fileInput.files[0]);
+                    fileInput.value = '';
+                }
+            });
+
+            dropzone.addEventListener('dragover', function (e) {
+                e.preventDefault();
+                dropzone.classList.add('dragover');
+            });
+
+            dropzone.addEventListener('dragleave', function () {
+                dropzone.classList.remove('dragover');
+            });
+
+            dropzone.addEventListener('drop', function (e) {
+                e.preventDefault();
+                dropzone.classList.remove('dragover');
+                if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) {
+                    handleFile(e.dataTransfer.files[0]);
+                }
+            });
+
+            downloadBtn.addEventListener('click', function () {
+                if (!state.lastResult || !state.lastResult.finalBytes) return;
+                var blob = new Blob([state.lastResult.finalBytes], { type: 'application/octet-stream' });
+                var url = URL.createObjectURL(blob);
+                var a = document.createElement('a');
+                a.href = url;
+                a.download = buildDownloadName(state.fileName);
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+                showToast('已生成并开始下载：' + a.download);
+            });
+
+            copyFirstLineBtn.addEventListener('click', function () {
+                if (state.lastResult) {
+                    copyText(state.lastResult.newFirstLineDisplay, '已复制新首行');
+                }
+            });
+
+            copyMd5Btn.addEventListener('click', function () {
+                if (state.lastResult) {
+                    copyText(state.lastResult.newMd5, '已复制新 MD5');
+                }
+            });
+
+            // ===== 旧版纯文本模式 =====
+            function renderTextResult() {
+                var val = inputText.value;
+                if (!val) {
+                    resultText.value = '';
+                    textMd5Info.textContent = '';
+                    return;
+                }
+                var encoder = new TextEncoder();
+                var rawBytes = encoder.encode(val);
+                var res = processConfigBytes(rawBytes, getOptions());
+                if (res.error) {
+                    resultText.value = '';
+                    textMd5Info.textContent = res.error;
+                    return;
+                }
+                var decoder = new TextDecoder('utf-8');
+                resultText.value = decoder.decode(res.finalBytes);
+                textMd5Info.textContent = '新 MD5: ' + res.newMd5 + (res.origVerified ? '（原文本校验通过）' : '（原文本首行与正文不一致，含中文或换行差异请改用本地文件模式）');
+            }
+
+            inputText.addEventListener('input', renderTextResult);
+
+            copyTextResultBtn.addEventListener('click', function () {
+                if (!resultText.value) {
+                    showToast('请先粘贴原始配置文本');
+                    return;
+                }
+                copyText(resultText.value, '已复制生成结果');
+            });
+
+            downloadTextResultBtn.addEventListener('click', function () {
+                if (!resultText.value) {
+                    showToast('请先粘贴原始配置文本');
+                    return;
+                }
+                var bytes = new TextEncoder().encode(resultText.value);
+                var blob = new Blob([bytes], { type: 'application/octet-stream' });
+                var url = URL.createObjectURL(blob);
+                var a = document.createElement('a');
+                a.href = url;
+                a.download = 'nx54_telnet.cfg';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+                showToast('已导出配置文件');
+            });
+
+            // 选项联动刷新两种模式
+            function onOptionsChange() {
+                if (state.rawBytes) renderFileResult();
+                if (inputText.value) renderTextResult();
+            }
+
+            optTelnet.addEventListener('change', onOptionsChange);
+            optOnline.addEventListener('change', onOptionsChange);
+
+            // Tab 切换
+            var tabBtns = document.querySelectorAll('.tab-btn');
+            tabBtns.forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    var target = btn.getAttribute('data-tab');
+                    tabBtns.forEach(function (b) { b.classList.toggle('active', b === btn); });
+                    document.getElementById('panel-file').classList.toggle('active', target === 'file');
+                    document.getElementById('panel-text').classList.toggle('active', target === 'text');
+                });
+            });
+        })();
+    </script>
+</body>
+</html>

@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: dark)"><meta name="generator" content="Hexo 7.3.0">
+
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon-next.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32-next.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16x16-next.png">
+  <link rel="mask-icon" href="/images/logo.svg" color="#222">
+
+<link rel="stylesheet" href="/css/main.css">
+
+
+
+<link rel="stylesheet" href="/lib/fontawesome/css/all.min.css">
+
+<script class="next-config" data-name="main" type="application/json">{"hostname":"lefo.me","root":"/","images":"/images","scheme":"Gemini","darkmode":true,"version":"8.29.1","exturl":false,"sidebar":{"position":"left","width_expanded":320,"width_dual_column":240,"display":"post","padding":18,"offset":12},"hljswrap":false,"codeblock":{"theme":{"light":"default","dark":"stackoverflow-dark"},"prism":{"light":"prism","dark":"prism-dark"},"copy_button":{"enable":true,"style":"flat"},"fold":{"enable":false,"height":500},"language":false},"bookmark":{"enable":false,"color":"#222","save":"auto"},"mediumzoom":true,"pangu":false,"comments":{"style":"tabs","active":null,"storage":true,"lazyload":true,"nav":null},"stickytabs":false,"motion":{"enable":false,"async":false,"duration":200,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"fadeInDown","post_body":"fadeInDown","coll_header":"fadeInLeft","sidebar":"fadeInUp"}},"prism":false,"i18n":{"placeholder":"搜索...","empty":"没有找到任何搜索结果：${query}","hits_time":"找到 ${hits} 个搜索结果（用时 ${time} 毫秒）","hits":"找到 ${hits} 个搜索结果"},"path":"/search.xml","localsearch":{"enable":true,"top_n_per_article":1,"unescape":false,"preload":false,"trigger":"auto"}}</script><script src="/js/config.js" defer></script>
+
+    <meta name="description" content="从“Android 打包关联”争议聊起，分享 Apple Silicon 上基于 Tart + Packer + Reposilite 的全自动离线打包隔离方案，涵盖冷建机、VirtioFS 无空格挂载与免 spctl 安全策略。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="用 Tart + Packer 隔离 Cocos&#x2F;Android 打包环境（macOS 虚拟机全自动离线方案）">
+<meta property="og:url" content="https://lefo.me/2026/12/24/tart-vm-android-build-isolation/">
+<meta property="og:site_name" content="lefo的菜鸡实录">
+<meta property="og:description" content="从“Android 打包关联”争议聊起，分享 Apple Silicon 上基于 Tart + Packer + Reposilite 的全自动离线打包隔离方案，涵盖冷建机、VirtioFS 无空格挂载与免 spctl 安全策略。">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-12-24T09:58:00.000Z">
+<meta property="article:modified_time" content="2026-12-30T02:23:02.469Z">
+<meta property="article:author" content="lefo">
+<meta property="article:tag" content="android">
+<meta property="article:tag" content="cocos">
+<meta property="article:tag" content="tart">
+<meta property="article:tag" content="packer">
+<meta property="article:tag" content="macos">
+<meta property="article:tag" content="虚拟化">
+<meta property="article:tag" content="工程效率">
+<meta name="twitter:card" content="summary">
+
+
+<link rel="canonical" href="https://lefo.me/2026/12/24/tart-vm-android-build-isolation/">
+
+
+<script class="next-config" data-name="page" type="application/json">{"sidebar":"","isHome":false,"isPost":true,"lang":"zh-CN","comments":true,"permalink":"https://lefo.me/2026/12/24/tart-vm-android-build-isolation/","path":"2026/12/24/tart-vm-android-build-isolation/","title":"用 Tart + Packer 隔离 Cocos/Android 打包环境（macOS 虚拟机全自动离线方案）"}</script>
+
+<script class="next-config" data-name="calendar" type="application/json">""</script>
+<title>用 Tart + Packer 隔离 Cocos/Android 打包环境（macOS 虚拟机全自动离线方案） | lefo的菜鸡实录</title>
+  
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-9Q0ZFF3XCR"></script>
+  <script class="next-config" data-name="google_analytics" type="application/json">{"tracking_id":"G-9Q0ZFF3XCR","only_pageview":false,"measure_protocol_api_secret":null}</script>
+  <script src="/js/third-party/analytics/google-analytics.js" defer></script>
+
+
+
+
+
+
+
+
+  
+  <script src="/lib/medium-zoom/medium-zoom.min.js" defer></script>
+<script src="/js/utils.js" defer></script><script src="/js/sidebar.js" defer></script><script src="/js/next-boot.js" defer></script>
+
+  <script src="/lib/searchdb/search.js" defer></script>
+<script src="/js/third-party/search/local-search.js" defer></script>
+
+
+
+
+
+
+
+  
+
+
+
+
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6334086715606061"
+    crossorigin="anonymous"></script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "用 Tart + Packer 隔离 Cocos/Android 打包环境（macOS 虚拟机全自动离线方案）",
+  "description": "从“Android 打包关联”争议聊起，分享 Apple Silicon 上基于 Tart + Packer + Reposilite 的全自动离线打包隔离方案，涵盖冷建机、VirtioFS 无空格挂载与免 spctl 安全策略。",
+  "datePublished": "2026-12-24T09:58:00.000Z",
+  "dateModified": "2026-12-30T02:23:02.469Z",
+  "author": {
+    "@type": "Person",
+    "name": "lefo",
+    "url": "https://lefo.me"
+  },
+  "publisher": {
+    "@type": "Person",
+    "name": "lefo"
+  },
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://lefo.me/2026/12/24/tart-vm-android-build-isolation/"
+  },
+  "url": "https://lefo.me/2026/12/24/tart-vm-android-build-isolation/"
+}
+</script>
+
+  <noscript>
+    <link rel="stylesheet" href="/css/noscript.css">
+  </noscript>
+<link rel="alternate" href="/atom.xml" title="lefo的菜鸡实录" type="application/atom+xml">
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage">
+  <div class="headband"></div>
+
+  <main class="main">
+    <div class="column">
+      <header class="header" itemscope itemtype="http://schema.org/WPHeader"><div class="site-brand-container">
+  <div class="site-nav-search popup-trigger" aria-label="搜索" role="button">
+      <i class="fa fa-search fa-fw fa-lg"></i>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/" class="brand" rel="start">
+      <i class="logo-line"></i>
+      <p class="site-title">lefo的菜鸡实录</p>
+      <i class="logo-line"></i>
+    </a>
+      <p class="site-subtitle" itemprop="description">又是一个android开发</p>
+  </div>
+
+  <div class="site-nav-toggle" aria-label="切换导航栏" role="button">
+      <i class="fa fa-ellipsis fa-fw fa-lg"></i>
+  </div>
+</div>
+
+
+
+<nav class="site-nav">
+  <ul class="main-menu menu"><li class="menu-item menu-item-home"><a href="/" rel="section"><i class="fa fa-home fa-fw"></i>首页</a></li><li class="menu-item menu-item-about"><a href="/about/" rel="section"><i class="fa fa-user fa-fw"></i>关于</a></li><li class="menu-item menu-item-tags"><a href="/tags/" rel="section"><i class="fa fa-tags fa-fw"></i>标签</a></li><li class="menu-item menu-item-categories"><a href="/categories/" rel="section"><i class="fa fa-th fa-fw"></i>分类</a></li><li class="menu-item menu-item-archives"><a href="/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>归档</a></li>
+      <li class="menu-item menu-item-search">
+        <a role="button" class="popup-trigger"><i class="fa fa-search fa-fw"></i>搜索
+        </a>
+      </li>
+  </ul>
+</nav>
+
+
+
+  
+  <template id="search-popup-template"><div class="search-pop-overlay">
+    <div class="popup search-popup">
+      <div class="search-header">
+        <span class="search-icon">
+          <i class="fa fa-search"></i>
+        </span>
+        <div class="search-input-container">
+          <input autocomplete="off" autocapitalize="off" maxlength="80"
+                placeholder="搜索..." spellcheck="false"
+                type="search" class="search-input">
+        </div>
+        <span class="popup-btn-close" role="button">
+          <i class="fa fa-times-circle"></i>
+        </span>
+      </div>
+      <div class="search-result-container">
+        <div class="search-result-icon">
+          <i class="fa fa-spinner fa-pulse fa-5x"></i>
+        </div>
+      </div>
+    </div>
+  </div></template>
+
+</header>
+        
+  
+  <aside class="sidebar">
+<div class="sidebar-ad-card sidebar-ad-square">
+  <!-- blog侧（上方块） -->
+  <ins class="adsbygoogle"
+      style="display:inline-block;width:200px;height:200px"
+      data-ad-client="ca-pub-6334086715606061"
+      data-ad-slot="1986102848"></ins>
+  <script>
+      (adsbygoogle = window.adsbygoogle || []).push({});
+  </script>
+</div>
+
+    <div class="sidebar-inner sidebar-nav-active sidebar-toc-active">
+      <ul class="sidebar-nav">
+        <li class="sidebar-nav-toc">
+          文章目录
+        </li>
+        <li class="sidebar-nav-overview">
+          站点概览
+        </li>
+      </ul>
+
+      <div class="sidebar-panel-container">
+        <!--noindex-->
+        <div class="post-toc-wrap sidebar-panel">
+            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%89%8D%E8%A8%80%EF%BC%9A%E5%85%B3%E4%BA%8E%E2%80%9C%E6%89%93%E5%8C%85%E4%BC%9A%E5%85%B3%E8%81%94%E2%80%9D%E7%9A%84%E4%BC%A0%E9%97%BB"><span class="nav-number">1.</span> <span class="nav-text">前言：关于“打包会关联”的传闻</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%B8%BA%E4%BB%80%E4%B9%88%E5%81%9A%E5%A5%BD%E6%9E%84%E5%BB%BA%E7%8E%AF%E5%A2%83%E9%9A%94%E7%A6%BB%E6%B2%A1%E9%82%A3%E4%B9%88%E7%AE%80%E5%8D%95%EF%BC%9F"><span class="nav-number">2.</span> <span class="nav-text">为什么做好构建环境隔离没那么简单？</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#Tart-Packer-%E5%85%A8%E8%87%AA%E5%8A%A8%E9%9A%94%E7%A6%BB%E6%96%B9%E6%A1%88%E6%9E%B6%E6%9E%84"><span class="nav-number">3.</span> <span class="nav-text">Tart + Packer 全自动隔离方案架构</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%95%B4%E4%BD%93%E9%93%BE%E8%B7%AF"><span class="nav-number">3.1.</span> <span class="nav-text">整体链路</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%A0%B8%E5%BF%83%E6%8A%80%E6%9C%AF%E6%A0%88"><span class="nav-number">3.2.</span> <span class="nav-text">核心技术栈</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%BD%91%E7%BB%9C%E9%9A%94%E7%A6%BB%E4%B8%8E-Maven-%E7%A6%BB%E7%BA%BF%E4%BE%9D%E8%B5%96"><span class="nav-number">4.</span> <span class="nav-text">网络隔离与 Maven 离线依赖</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#1-Maven-%E4%BB%A3%E7%90%86%E7%BC%93%E5%AD%98%EF%BC%88Reposilite-Repository%EF%BC%89"><span class="nav-number">4.1.</span> <span class="nav-text">1. Maven 代理缓存（Reposilite Repository）</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#2-IPSW-%E6%BF%80%E6%B4%BB%E6%A0%A1%E9%AA%8C%E4%B8%8E%E4%B8%B4%E6%97%B6%E5%88%87%E7%BD%91%E5%85%B3"><span class="nav-number">4.2.</span> <span class="nav-text">2. IPSW 激活校验与临时切网关</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%87%A0%E4%B8%AA%E5%85%B3%E9%94%AE%E5%B7%A5%E7%A8%8B%E9%97%AE%E9%A2%98%E4%B8%8E%E5%AE%9E%E6%88%98%E7%BB%86%E8%8A%82"><span class="nav-number">5.</span> <span class="nav-text">几个关键工程问题与实战细节</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#1-%E4%B8%BA%E4%BB%80%E4%B9%88%E4%B8%8D%E7%94%A8-tart-clone%EF%BC%8C%E8%80%8C%E6%AF%8F%E6%AC%A1%E4%BB%8E-IPSW-%E6%8B%89%E6%96%B0%E7%9A%84%EF%BC%9F"><span class="nav-number">5.1.</span> <span class="nav-text">1. 为什么不用 tart clone，而每次从 IPSW 拉新的？</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#2-macOS-%E6%97%A0%E4%BA%BA%E5%80%BC%E5%AE%88%E5%88%9D%E5%A7%8B%E5%8C%96%E3%80%81%E4%B8%8A%E6%B8%B8%E6%A8%A1%E6%9D%BF%E6%94%B9%E9%80%A0%E4%B8%8E%E7%AD%89%E5%BE%85%E7%AD%96%E7%95%A5"><span class="nav-number">5.2.</span> <span class="nav-text">2. macOS 无人值守初始化、上游模板改造与等待策略</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-VirtioFS-%E6%8C%82%E8%BD%BD-Android-SDK-NDK-%E4%B8%8E%E8%B7%AF%E5%BE%84%E5%8E%BB%E7%A9%BA%E6%A0%BC"><span class="nav-number">5.3.</span> <span class="nav-text">3. VirtioFS 挂载 Android SDK &#x2F; NDK 与路径去空格</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#4-macOS-%E5%AE%89%E5%85%A8%E7%AD%96%E7%95%A5%EF%BC%9A%E5%91%8A%E5%88%AB%E6%AF%8F%E6%AC%A1%E6%89%8B%E5%8A%A8-spctl-master-disable"><span class="nav-number">5.4.</span> <span class="nav-text">4. macOS 安全策略：告别每次手动 spctl --master-disable</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E6%96%B9%E6%A1%88%E4%BC%98%E7%82%B9"><span class="nav-number">6.</span> <span class="nav-text">方案优点</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E6%80%BB%E7%BB%93"><span class="nav-number">7.</span> <span class="nav-text">总结</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E9%99%84%EF%BC%9A%E9%A1%B9%E7%9B%AE%E7%9B%AE%E5%BD%95%E7%BB%93%E6%9E%84"><span class="nav-number">8.</span> <span class="nav-text">附：项目目录结构</span></a></li></ol></div>
+        </div>
+        <!--/noindex-->
+
+        <div class="site-overview-wrap sidebar-panel">
+          <div class="site-author animated" itemprop="author" itemscope itemtype="http://schema.org/Person">
+  <p class="site-author-name" itemprop="name">lefo</p>
+  <div class="site-description" itemprop="description">lefo.me，记录 Android、NDK、C++、Java、Kotlin、移动安全与逆向、Cocos2d-x 及开发工具折腾实战笔记。</div>
+</div>
+<div class="site-state-wrap animated">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+        <a href="/archives/">
+          <span class="site-state-item-count">51</span>
+          <span class="site-state-item-name">日志</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-categories">
+          <a href="/categories/">
+        <span class="site-state-item-count">15</span>
+        <span class="site-state-item-name">分类</span></a>
+      </div>
+      <div class="site-state-item site-state-tags">
+          <a href="/tags/">
+        <span class="site-state-item-count">52</span>
+        <span class="site-state-item-name">标签</span></a>
+      </div>
+  </nav>
+</div>
+
+
+        </div>
+      </div>
+    </div>
+
+    
+    <div class="sidebar-inner sidebar-blogroll">
+      <div class="links-of-blogroll animated">
+        <div class="links-of-blogroll-title"><i class="fa fa-globe fa-fw"></i>
+          链接
+        </div>
+        <ul class="links-of-blogroll-list">
+            <li class="links-of-blogroll-item">
+              <a href="https://mark.lefo.me/" title="https:&#x2F;&#x2F;mark.lefo.me&#x2F;" rel="noopener" target="_blank">常用站点</a>
+            </li>
+            <li class="links-of-blogroll-item">
+              <a href="http://www.niuquery.com/" title="http:&#x2F;&#x2F;www.niuquery.com&#x2F;" rel="noopener" target="_blank">20度</a>
+            </li>
+            <li class="links-of-blogroll-item">
+              <a href="/pages/pension" title="&#x2F;pages&#x2F;pension.html">在京退休</a>
+            </li>
+        </ul>
+      </div>
+    </div>
+  </aside>
+
+
+    </div>
+
+    <div class="main-inner post posts-expand">
+
+
+  
+
+
+<div class="post-block">
+  
+  
+
+  <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="zh-CN">
+    <link itemprop="mainEntityOfPage" href="https://lefo.me/2026/12/24/tart-vm-android-build-isolation/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/images/avatar.gif">
+      <meta itemprop="name" content="lefo">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="lefo的菜鸡实录">
+      <meta itemprop="description" content="lefo.me，记录 Android、NDK、C++、Java、Kotlin、移动安全与逆向、Cocos2d-x 及开发工具折腾实战笔记。">
+    </span>
+
+    <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
+      <meta itemprop="name" content="用 Tart + Packer 隔离 Cocos&#x2F;Android 打包环境（macOS 虚拟机全自动离线方案） | lefo的菜鸡实录">
+      <meta itemprop="description" content="从“Android 打包关联”争议聊起，分享 Apple Silicon 上基于 Tart + Packer + Reposilite 的全自动离线打包隔离方案，涵盖冷建机、VirtioFS 无空格挂载与免 spctl 安全策略。">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          用 Tart + Packer 隔离 Cocos/Android 打包环境（macOS 虚拟机全自动离线方案）
+        </h1>
+
+        <div class="post-meta-container">
+          <div class="post-meta">
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar"></i>
+      </span>
+      <span class="post-meta-item-text">发表于</span>
+
+      <time title="创建时间：2026-12-24 17:58:00" itemprop="dateCreated datePublished" datetime="2026-12-24T17:58:00+08:00">2026-12-24</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar-check"></i>
+      </span>
+      <span class="post-meta-item-text">更新于</span>
+      <time title="修改时间：2026-12-30 10:23:02" itemprop="dateModified" datetime="2026-12-30T10:23:02+08:00">2026-12-30</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-folder"></i>
+      </span>
+      <span class="post-meta-item-text">分类于</span>
+        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+          <a href="/categories/android/" itemprop="url" rel="index"><span itemprop="name">android</span></a>
+        </span>
+    </span>
+
+  
+</div>
+
+            <div class="post-description">从“Android 打包关联”争议聊起，分享 Apple Silicon 上基于 Tart + Packer + Reposilite 的全自动离线打包隔离方案，涵盖冷建机、VirtioFS 无空格挂载与免 spctl 安全策略。</div>
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody"><h2 id="前言：关于“打包会关联”的传闻"><a href="#前言：关于“打包会关联”的传闻" class="headerlink" title="前言：关于“打包会关联”的传闻"></a>前言：关于“打包会关联”的传闻</h2><p>做移动开发久了，圈子里总会听到一个流传甚广的说法：<strong>同一台电脑给不同项目打包，可能会触发“应用关联”</strong>。更甚者要求每打一个包就换一台物理机、换一根网线，甚至换一个出口 IP。</p>
+<p>作为一个一线 Android 开发，从技术常识出发，<strong>我是不信这一套的</strong>。Gradle 编译出来的 APK &#x2F; AAB 本质上是确定性的字节码、资源、清单和签名块，每个字节都能解包审计。Android 整个工具链体系都是开源的，编译器不可能偷偷把打包机的硬件特征或宽带公网 IP 写进 <code>classes.dex</code> 里，真有这种事早就被社区喷烂了。</p>
+<p>不过，工程上确实有一些<strong>容易忽略的外发行为</strong>需要规避，比如 Firebase 等统计&#x2F;崩溃分析的 Gradle 插件，在打包阶段可能会把映射表或符号信息自动上传到云端，这个过程本身就会产生外网请求，难免带上出口 IP。</p>
+<p>关联这个事情，就像鬼一样，人人都说有，谁也没见过。我们项目负责人并不懂 IP、设备和打包这一套，甚至觉得连过 Wi-Fi 打包就能被识别，严格要求我隔离每个项目的构建环境。顺手也想把多项目环境治理干净，于是我基于 Apple Silicon Mac 的原生虚拟化能力，打造了一套成熟的 <strong>Tart + Packer 全自动打包环境隔离方案</strong>。这篇文章不贴项目源码，主要聊聊隔离难点、用到了哪些工具，以及实际落地时踩过的几个工程坑。</p>
+<span id="more"></span>
+
+<hr>
+<h2 id="为什么做好构建环境隔离没那么简单？"><a href="#为什么做好构建环境隔离没那么简单？" class="headerlink" title="为什么做好构建环境隔离没那么简单？"></a>为什么做好构建环境隔离没那么简单？</h2><ol>
+<li><strong>堆物理机：成本高、维护崩</strong><br>最粗暴的办法是一项目一台 Mac mini（或者租电脑，因为 Mac mini 去年 3000 一台，和租差不多的价格）。我们之前就是按项目负责人要求这么做的，线上陆续堆了十几台。每次升级构建工具、同步配置都要在十几台机器间来回切，桌面和机柜全是线。</li>
+<li><strong>用 Docker 容器：跨不过 macOS 与 GUI 工具链的坎</strong><br>纯命令行 Gradle 项目用 Linux Docker 很爽，但一旦涉及 macOS 生态或带桌面环境的工具链（比如我们要用 Cocos Creator 导出原生工程），Linux 容器就玩不转。而且容器共享宿主机内核与大量底层信息，很难满足严苛的隔离要求。</li>
+<li><strong>传统桌面虚拟机（VirtualBuddy &#x2F; UTM）：难以自动化冷启动</strong><br>VirtualBuddy、UTM 在 Apple Silicon 上也能跑 macOS，但短板在于<strong>难以批量自动化</strong>。手工装一次系统，过一遍开机向导，再把 Android Studio &#x2F; SDK &#x2F; NDK &#x2F; Python 挨个配好，动辄折腾半天，没法当成“用完即走”的构建机。</li>
+<li><strong>冷启动速度与离线依赖的矛盾</strong><br>每台全新虚拟机如果都要连外网重下几 GB 安装包和海量 Maven &#x2F; Gradle 依赖，构建慢、不稳定，也谈不上网络可控。</li>
+</ol>
+<hr>
+
+<div class="post-in-article-ad">
+  <ins class="adsbygoogle"
+      style="display:block; text-align:center;"
+      data-ad-layout="in-article"
+      data-ad-format="fluid"
+      data-ad-client="ca-pub-6334086715606061"
+      data-ad-slot="5361823954"></ins>
+  <script>
+      (adsbygoogle = window.adsbygoogle || []).push({});
+  </script>
+</div>
+<h2 id="Tart-Packer-全自动隔离方案架构"><a href="#Tart-Packer-全自动隔离方案架构" class="headerlink" title="Tart + Packer 全自动隔离方案架构"></a>Tart + Packer 全自动隔离方案架构</h2><h3 id="整体链路"><a href="#整体链路" class="headerlink" title="整体链路"></a>整体链路</h3><pre class="line-numbers language-text" data-language="text"><code class="language-text">官方 macOS 15 IPSW 固件
+  │  (Packer + Tart 无人值守冷构建，约 5 分钟)
+  ▼
+全新独立 macOS 15 虚拟机（独立磁盘 / 系统实例 / 硬件标识）
+  │  (后台 --headless --no-audio 启动，VirtioFS 重挂至 /Volumes/Shared)
+  ▼
+一键离线静默安装开发环境（Rosetta 2 / Python / Android Studio / Cocos 等）
+  │  (显式拷贝目标源码进 VM 内部独立工作区)
+  ▼
+命令行导出原生工程 ─► Android 二次定制（包名 / sips 切图 / Gradle Hook）─► 唤起 AS 打包<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+
+<p>除主链路外，工程层还补齐了两个日常刚需：<strong>删机强制显式指定目标名 + 双重确认</strong>防误删。整套工具箱通过动态寻路无硬编码路径，拷贝到任意 Apple Silicon Mac 或外置 SSD 上无需 Homebrew、无需宿主机 <code>sudo</code> 即可开箱运行。</p>
+<h3 id="核心技术栈"><a href="#核心技术栈" class="headerlink" title="核心技术栈"></a>核心技术栈</h3><table>
+<thead>
+<tr>
+<th align="left">组件 &#x2F; 工具</th>
+<th align="left">作用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left"><strong><a target="_blank" rel="noopener" href="https://tart.run/">Tart</a></strong></td>
+<td align="left">基于苹果原生 <code>Virtualization.framework</code> 的轻量级 macOS 虚拟机引擎，支持无头模式、挂起恢复与 VirtioFS 挂载</td>
+</tr>
+<tr>
+<td align="left"><strong><a target="_blank" rel="noopener" href="https://developer.hashicorp.com/packer">Packer</a> + <code>packer-plugin-tart</code></strong></td>
+<td align="left">基于苹果官方 <code>macOS 15 IPSW</code> 固件全自动冷构建全新虚拟机</td>
+</tr>
+<tr>
+<td align="left"><strong>RecoveryOS 无人值守脚本</strong></td>
+<td align="left">跳过开机向导、自动建户、关闭 SIP、预置 TCC 权限并开启 SSH</td>
+</tr>
+<tr>
+<td align="left"><strong>Taskfile (<code>go-task</code>) + Shell &#x2F; Python</strong></td>
+<td align="left">任务编排层，把建机、启停、装环境、导出工程、Android 二次定制串成一键流水线</td>
+</tr>
+<tr>
+<td align="left"><strong>VirtioFS 共享目录</strong></td>
+<td align="left">宿主机统一存放离线开发套件（IDE、SDK、NDK、安装器）并挂载进 VM，避免每台重复拷贝</td>
+</tr>
+<tr>
+<td align="left"><strong><a target="_blank" rel="noopener" href="https://reposilite.com/">Reposilite Repository</a></strong></td>
+<td align="left">部署在内网双网卡服务器上的轻量 Maven 代理缓存仓库</td>
+</tr>
+<tr>
+<td align="left"><strong>绿色独立工具箱 (<code>tools/</code> + <code>packages/</code>)</strong></td>
+<td align="left">内置 Tart、Packer 及插件，不依赖 Homebrew、Python 2 和 Command Line Tools，不污染宿主机全局环境</td>
+</tr>
+</tbody></table>
+<hr>
+<h2 id="网络隔离与-Maven-离线依赖"><a href="#网络隔离与-Maven-离线依赖" class="headerlink" title="网络隔离与 Maven 离线依赖"></a>网络隔离与 Maven 离线依赖</h2><h3 id="1-Maven-代理缓存（Reposilite-Repository）"><a href="#1-Maven-代理缓存（Reposilite-Repository）" class="headerlink" title="1. Maven 代理缓存（Reposilite Repository）"></a>1. Maven 代理缓存（Reposilite Repository）</h3><p>全新的 Android 环境绕不开依赖下载。最极致的做法是把宿主机的 <code>.gradle</code> 缓存直接映射进 VM，但偷了个懒，改成了在局域网单独搭一台<strong>双网卡 Maven 服务器</strong>（跑轻量的 <strong>Reposilite Repository</strong>），内网口与打包宿主机同局域网，外网口负责回源上游镜像：</p>
+<pre class="line-numbers language-text" data-language="text"><code class="language-text">隔离打包机 VM ──(仅内网，经内网路由)──► 内网 Reposilite Maven Server ──(外网口)──► 上游镜像源（如阿里云 Maven）<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre>
+
+<p>打包机本身不需要通外网，常用依赖走内网缓存极速拉取。项目一旦引入新依赖，Reposilite 会自动向上游拉取并缓存，省去了手工维护全量离线包的麻烦。</p>
+<h3 id="2-IPSW-激活校验与临时切网关"><a href="#2-IPSW-激活校验与临时切网关" class="headerlink" title="2. IPSW 激活校验与临时切网关"></a>2. IPSW 激活校验与临时切网关</h3><p>创建 macOS VM 时苹果会做一次在线校验，要求宿主机此时必须有外网。我们同样复用了上面那台双网卡 Maven 服务器做网关转发（已封装进 <code>route.sh</code>）：</p>
+<ul>
+<li><strong>建机前</strong>：<code>sudo route change default &lt;maven_lan_ip&gt;</code>，让宿主机临时借道 Maven 服务器出外网完成 IPSW 校验；</li>
+<li><strong>建机完成后</strong>：<code>sudo route change default &lt;router_ip&gt;</code>，立刻把默认网关切回纯内网路由。</li>
+</ul>
+<hr>
+<h2 id="几个关键工程问题与实战细节"><a href="#几个关键工程问题与实战细节" class="headerlink" title="几个关键工程问题与实战细节"></a>几个关键工程问题与实战细节</h2><h3 id="1-为什么不用-tart-clone，而每次从-IPSW-拉新的？"><a href="#1-为什么不用-tart-clone，而每次从-IPSW-拉新的？" class="headerlink" title="1. 为什么不用 tart clone，而每次从 IPSW 拉新的？"></a>1. 为什么不用 <code>tart clone</code>，而每次从 IPSW 拉新的？</h3><p><code>tart clone</code> 基于 APFS 写时复制（CoW），克隆一台只需几秒，但复用的是同一份已初始化的系统盘，卷 UUID 和钥匙串状态都一模一样，历史日志乃至旧环境残留也会原样带过去。既然追求彻底干净的隔离基线，花 5 分钟走 <code>from_ipsw</code> 全自动冷构建一台独立实例，更省心也更干净。</p>
+<h3 id="2-macOS-无人值守初始化、上游模板改造与等待策略"><a href="#2-macOS-无人值守初始化、上游模板改造与等待策略" class="headerlink" title="2. macOS 无人值守初始化、上游模板改造与等待策略"></a>2. macOS 无人值守初始化、上游模板改造与等待策略</h3><p>RecoveryOS 阶段的无人值守初始化基于开源项目 **<a target="_blank" rel="noopener" href="https://github.com/torarnv/tart-image-bakery">torarnv&#x2F;tart-image-bakery</a>**。其中 <code>01_boot.pkrtpl.yml</code> 与 <code>02_setup.sh</code> 直接原版复用，真正的裁剪和定制集中在主模板（<code>00_macos.pkr.hcl</code> → <code>macos15.pkr.hcl</code>）和 <code>03_provision.sh</code>：</p>
+<ol>
+<li><strong>剥离在线插件，改为纯离线单插件构建</strong>：原版模板 330+ 行，依赖 <code>torarnv/ipsw</code>（在线拉取固件）和 <code>hashicorp/ansible</code>；我们删除这两个插件，只保留 <code>cirruslabs/tart</code>，精简到 125 行并严格绑定本地 <code>from_ipsw</code>。</li>
+<li><strong>默认开启 <code>disable_sip = true</code> 并调高规格</strong>：原版默认 <code>disable_sip = false</code>、<code>4C / 8G / 50G</code>、<code>ssh_timeout = &quot;10m&quot;</code>；面向重度编译场景改为 **<code>disable_sip = true</code><strong>、</strong><code>8C / 16G / 100G</code>**、<code>ssh_timeout = &quot;15m&quot;</code>，末尾追加 <code>sw_vers &amp;&amp; uname -a &amp;&amp; whoami</code> 做 SSH 自检。</li>
+<li><strong>追加系统级简体中文初始化（<code>03_provision.sh</code>）</strong>：</li>
+</ol>
+<pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token comment"># 03_provision.sh 末尾追加：系统全局首选语言设为简体中文</span>
+<span class="token function">sudo</span> defaults <span class="token function">write</span> /Library/Preferences/.GlobalPreferences.plist AppleLanguages <span class="token parameter variable">-array</span> zh-Hans-CN en
+<span class="token function">sudo</span> defaults <span class="token function">write</span> /Library/Preferences/.GlobalPreferences.plist AppleLocale <span class="token parameter variable">-string</span> <span class="token string">'zh_CN'</span>
+defaults <span class="token function">write</span> <span class="token parameter variable">-g</span> AppleLanguages <span class="token parameter variable">-array</span> zh-Hans-CN en
+defaults <span class="token function">write</span> <span class="token parameter variable">-g</span> AppleLocale <span class="token parameter variable">-string</span> <span class="token string">'zh_CN'</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+
+<p>全自动建机和启停最怕“写死 <code>sleep</code> 导致时序错位”，这套流程靠四层等待策略稳住节奏：</p>
+<ul>
+<li><strong>锁竞争缓冲（<code>create_grace_time = &quot;30s&quot;</code>）</strong>：规避 Apple Virtualization 框架刚建机即挂载时偶发的 <code>Failed to lock auxiliary storage</code> 竞态错误。</li>
+<li><strong>RecoveryOS 屏幕 OCR 等待（<code>01_boot.pkrtpl.yml</code>）</strong>：复用上游基于 Apple <code>Vision.framework</code> 识别屏幕文字推进流程的设计（打开终端后自动放大窗口并拉大字号提高识别率，通过内置 HTTP 服务拉取 <code>setup.sh</code> 并等待 <code>setup completed</code> 后重启）。</li>
+<li><strong>开机 IP 与 SSH 优雅重试（<code>vm-run.sh</code>）</strong>：先用 <code>tart ip --wait 35 &quot;$VM&quot;</code> 等 DHCP 分配 IP，再循环 5 次带超时的 SSH 探测确认 <code>sshd</code> 就绪后才挂载共享盘，消除开机认证真空期报错。</li>
+<li><strong>桌面服务轮询（<code>03_provision.sh</code>）</strong>：首次进桌面关闭锁屏时用 <code>until sysadminctl -screenLock status 2&gt;&amp;1 | grep -q &quot;is off&quot;</code> 轮询，确保配置真正落盘。</li>
+</ul>
+<blockquote>
+<p><strong>关于 macOS 27</strong>：原版 <code>tart-image-bakery</code> 已提前支持 macOS 27 的官方 <code>VZMacGuestProvisioningOptions</code>（<code>--provisioning-opts</code> 直接传账号密码、自动登录与开启 SSH）。后续切到 macOS 27，RecoveryOS 阶段这一套 OCR 按键和手工 <code>dscl</code> 建户就可以直接省掉了。</p>
+</blockquote>
+<h3 id="3-VirtioFS-挂载-Android-SDK-NDK-与路径去空格"><a href="#3-VirtioFS-挂载-Android-SDK-NDK-与路径去空格" class="headerlink" title="3. VirtioFS 挂载 Android SDK &#x2F; NDK 与路径去空格"></a>3. VirtioFS 挂载 Android SDK &#x2F; NDK 与路径去空格</h3><p>Android SDK 加多版本 NDK 动辄 10~20 GB，放在宿主机通过 VirtioFS 挂载进 VM 复用最省空间。但苹果 VirtioFS 默认挂载点是 <code>/Volumes/My Shared Files</code>（<strong>带空格</strong>），Android NDK、CMake 碰到空格路径直接编译报错。</p>
+<p>开机脚本（<code>vm-run.sh</code>）在 VM 就绪后会自动将其重挂到 <code>/Volumes/Shared</code>，并反向补一条软链指回原路径：</p>
+<pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token function">sudo</span> <span class="token function">umount</span> <span class="token string">'/Volumes/My Shared Files'</span> <span class="token operator"><span class="token file-descriptor important">2</span>></span>/dev/null <span class="token operator">||</span> <span class="token boolean">true</span>
+<span class="token function">sudo</span> <span class="token function">mkdir</span> <span class="token parameter variable">-p</span> /Volumes/Shared
+<span class="token function">sudo</span> /sbin/mount_virtiofs com.apple.virtio-fs.automount /Volumes/Shared
+<span class="token function">sudo</span> <span class="token function">ln</span> <span class="token parameter variable">-sfn</span> /Volumes/Shared <span class="token string">'/Volumes/My Shared Files'</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span></span></code></pre>
+
+<p>最后这行反向软链非常关键。如果不补软链，Finder 图形界面会残留“幽灵挂载点”，鼠标拖拽文件会直接弹窗报 <strong>错误代码 -43</strong> 或侧边栏变问号 <code>?</code>。补上后命令行走 <code>/Volumes/Shared</code> 彻底避开空格，Finder 拖拽也正常。</p>
+<h3 id="4-macOS-安全策略：告别每次手动-spctl-master-disable"><a href="#4-macOS-安全策略：告别每次手动-spctl-master-disable" class="headerlink" title="4. macOS 安全策略：告别每次手动 spctl --master-disable"></a>4. macOS 安全策略：告别每次手动 <code>spctl --master-disable</code></h3><p>新装的 macOS 虚拟机里，SIP、Gatekeeper 和 TCC 弹窗很容易把自动化流水线卡死。很多人习惯手动跑 <code>sudo spctl --master-disable</code> 关掉全局 Gatekeeper，但在 macOS 15 上这条命令不仅要手工干预，苹果还收紧了限制。我们分三层处理：</p>
+<ol>
+<li><strong>建机阶段一次性处理 SIP 与系统级 TCC</strong>：<code>macos15.pkr.hcl</code> 默认 <code>disable_sip = true</code>，直接复用上游 <code>02_setup.sh</code> 在 RecoveryOS 阶段关闭 SIP，并提前向目标盘 <code>TCC.db</code> 授予 <code>sshd</code> 完全磁盘访问权限（<code>kTCCServiceSystemPolicyAllFiles</code>）和 VNC 控制权限。</li>
+<li>**用 <code>xattr -cr</code> 精准放行应用，替代全局 <code>spctl --master-disable</code>**：离线装完工具后直接清除目标应用的 <code>com.apple.quarantine</code> 隔离属性：</li>
+</ol>
+<pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token function">sudo</span> xattr <span class="token parameter variable">-cr</span> <span class="token string">"/Applications/Android Studio.app"</span>
+<span class="token function">sudo</span> xattr <span class="token parameter variable">-cr</span> <span class="token string">"/Applications/CocosCreator.app"</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span></span></code></pre>
+
+<ol start="3">
+<li><strong>SQLite 预写用户态 TCC 规则，屏蔽硬件权限弹窗</strong>：像 Cocos Creator 这类 Electron 应用首次启动会弹麦克风&#x2F;摄像头授权框，配合 <code>--no-audio</code> 启动参数，在 <code>init-cocos.sh</code> 里提前写入静默拒绝规则：</li>
+</ol>
+<pre class="line-numbers language-sql" data-language="sql"><code class="language-sql"><span class="token keyword">INSERT</span> <span class="token operator">OR</span> <span class="token keyword">REPLACE</span> <span class="token keyword">INTO</span> access
+  <span class="token punctuation">(</span>service<span class="token punctuation">,</span> client<span class="token punctuation">,</span> client_type<span class="token punctuation">,</span> auth_value<span class="token punctuation">,</span> auth_reason<span class="token punctuation">,</span> auth_version<span class="token punctuation">,</span> flags<span class="token punctuation">,</span> last_modified<span class="token punctuation">)</span>
+<span class="token keyword">VALUES</span>
+  <span class="token punctuation">(</span><span class="token string">'kTCCServiceMicrophone'</span><span class="token punctuation">,</span> <span class="token string">'com.cocos.creator'</span><span class="token punctuation">,</span> <span class="token number">0</span><span class="token punctuation">,</span> <span class="token number">0</span><span class="token punctuation">,</span> <span class="token number">4</span><span class="token punctuation">,</span> <span class="token number">1</span><span class="token punctuation">,</span> <span class="token number">0</span><span class="token punctuation">,</span> CAST<span class="token punctuation">(</span>strftime<span class="token punctuation">(</span><span class="token string">'%s'</span><span class="token punctuation">,</span><span class="token string">'now'</span><span class="token punctuation">)</span> <span class="token keyword">AS</span> <span class="token keyword">INTEGER</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+  <span class="token punctuation">(</span><span class="token string">'kTCCServiceCamera'</span><span class="token punctuation">,</span>     <span class="token string">'com.cocos.creator'</span><span class="token punctuation">,</span> <span class="token number">0</span><span class="token punctuation">,</span> <span class="token number">0</span><span class="token punctuation">,</span> <span class="token number">4</span><span class="token punctuation">,</span> <span class="token number">1</span><span class="token punctuation">,</span> <span class="token number">0</span><span class="token punctuation">,</span> CAST<span class="token punctuation">(</span>strftime<span class="token punctuation">(</span><span class="token string">'%s'</span><span class="token punctuation">,</span><span class="token string">'now'</span><span class="token punctuation">)</span> <span class="token keyword">AS</span> <span class="token keyword">INTEGER</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">;</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+
+<hr>
+<h2 id="方案优点"><a href="#方案优点" class="headerlink" title="方案优点"></a>方案优点</h2><ul>
+<li><strong>系统级彻底隔离</strong>：基于原版 IPSW 冷构建，内核、文件系统、缓存和构建环境彼此独立，告别多项目环境打架。</li>
+<li><strong>接近原生编译性能</strong>：直接调用 Apple Silicon <code>Virtualization.framework</code>，几乎无性能损耗，且支持 <code>--suspendable</code> 挂起省资源。</li>
+<li><strong>几分钟全自动交付</strong>：从零拉起带完整 Android &#x2F; Cocos 环境的 macOS 虚拟机只需几分钟，彻底告别手工装机和点弹窗。</li>
+<li><strong>纯离线、零宿主机污染</strong>：绿色内置工具箱 + 内网 Reposilite 代理，换台 M 系列 Mac 拷过去就能跑，不用装 Homebrew 也不用宿主机 <code>sudo</code>。</li>
+</ul>
+<hr>
+<h2 id="总结"><a href="#总结" class="headerlink" title="总结"></a>总结</h2><p>回到开头那个“打包会不会关联”的争议：技术上我依然不迷信打个包换 IP 的玄学，但我们项目话事人也不是我，要求必须隔离构建环境。所以用 <strong>Tart + Packer + Reposilite</strong> 把 Android 打包环境搬进全自动离线虚拟机之后，换来的远不止“心理安慰”，环境干净了，构建也能复现，多版本工具不再打架，终于可以告别柜子里那十几台 Mac mini 了。</p>
+<p>不适合开源，但现在有 AI，实现起来还是比较简单，感兴趣的就随便看看吧。</p>
+<hr>
+<h2 id="附：项目目录结构"><a href="#附：项目目录结构" class="headerlink" title="附：项目目录结构"></a>附：项目目录结构</h2><p>整个项目设计得很大，在 AI 的扶持下写了一堆脚本，但因为加入了 Taskfile 流水线，日常实际上用到的就三个命令：</p>
+<pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">task pipeline:init <span class="token assign-left variable">VM</span><span class="token operator">=</span><span class="token operator">&lt;</span>VM_NAME<span class="token operator">></span> <span class="token assign-left variable">APP</span><span class="token operator">=</span><span class="token operator">&lt;</span>cocos project path<span class="token operator">></span>  <span class="token comment"># 一键冷建机并走完构建定制流程</span>
+manage.sh list                                            <span class="token comment"># 查看已有虚拟机</span>
+manage.sh run <span class="token operator">&lt;</span>VM_NAME<span class="token operator">></span>                                   <span class="token comment"># 启动指定虚拟机</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span></span></code></pre>
+
+<pre class="line-numbers language-text" data-language="text"><code class="language-text">TartVM/
+├── Taskfile.yml                  # go-task 统一任务入口（串联冷建机、日常构建、定制全流水线）
+├── env.sh                        # 动态寻路与环境变量中心（WORKSPACE / VM_PATH / DEV_PATH / PATH）
+├── build.sh                      # 入口脚本：调用 Packer 从本地 IPSW 冷构建全新 macOS 虚拟机
+├── manage.sh                     # 虚拟机日常运维总控（启停、SSH、装环境、拷贝工程、备注、清理）
+├── clean.sh                      # 安全删机脚本（显式指定目标 + 双重输入确认，防误删）
+├── route.sh                      # 一键切换/清除默认网关（建机 IPSW 校验时临时借道双网卡网关）
+├── config/
+│   ├── config.pkrvars.hcl        # Packer 构建参数（CPU/内存/磁盘/账号/无头模式等）
+│   └── cocos/                    # Cocos Creator 预设配置模板
+├── packer/
+│   ├── macos15.pkr.hcl           # 裁剪后的离线 Packer 主模板（仅依赖 cirruslabs/tart，默认关 SIP）
+│   ├── 01_boot.pkrtpl.yml        # RecoveryOS 按键与 Vision.framework OCR 引导模板（复用上游）
+│   ├── 02_setup.sh               # RecoveryOS 无人值守建户、开 SSH/VNC、TCC 预授权与关 SIP（复用上游）
+│   └── 03_provision.sh           # 系统初始化（免密 sudo、禁休眠/锁屏、配置简体中文环境）
+├── scripts/
+│   ├── vm-run.sh                 # 后台非阻塞启动 VM，等待 IP/SSH 就绪并重挂 VirtioFS 为 /Volumes/Shared
+│   ├── vm-ssh.sh                 # 封装 SSH 登录与远程命令执行（内置重试与保活）
+│   ├── get-vm-ip.sh              # 带本地缓存的 VM IP 快速查询
+│   ├── check-vm.sh               # 虚拟机存在性与记忆状态校验
+│   ├── install-dev-tools.sh      # VM 内一键离线静默安装开发环境（Rosetta2/Python/AS/Cocos + xattr 放行）
+│   ├── init-cocos.sh             # Cocos 环境初始化（偏好设置、SDK 路径与 SQLite 静默 TCC 权限）
+│   ├── cocos-build.sh            # 调起 VM 内 Cocos 命令行导出 Android 原生工程
+│   ├── build-cocos.py            # Cocos 命令行构建封装与参数处理
+│   ├── vm-customize.sh           # 宿主机侧触发 VM 内 Android 二次定制的编排脚本
+│   ├── customize-android.sh      # Android 原生工程二次定制（包名、应用名、sips 切图、资源与源码 Hook）
+│   ├── open-studio.sh            # 一键在 VM 内用 Android Studio 打开目标原生工程
+│   ├── download-packages.sh      # 下载并归档全套离线工具包到 packages/
+│   └── install-offline.sh        # 免 sudo 将离线工具包绿色安装到项目本地 tools/bin
+├── tools/                        # 绿色独立工具链（内置 tart、packer、task、softnet 及插件，零宿主机污染）
+├── packages/                     # 离线安装包归档目录（跨机迁移开箱即用）
+├── ipsw/                         # 本地 macOS 15 IPSW 固件存放目录
+└── app-configs/                  # 应用定制配置脚手架模板（图标、包名、资源覆盖等）<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+
+    </div>
+
+    
+    
+    
+
+    <footer class="post-footer">
+          <div class="post-tags">
+              <a href="/tags/android/" rel="tag"># android</a>
+              <a href="/tags/cocos/" rel="tag"># cocos</a>
+              <a href="/tags/tart/" rel="tag"># tart</a>
+              <a href="/tags/packer/" rel="tag"># packer</a>
+              <a href="/tags/macos/" rel="tag"># macos</a>
+              <a href="/tags/%E8%99%9A%E6%8B%9F%E5%8C%96/" rel="tag"># 虚拟化</a>
+              <a href="/tags/%E5%B7%A5%E7%A8%8B%E6%95%88%E7%8E%87/" rel="tag"># 工程效率</a>
+          </div>
+
+        
+
+          <div class="post-nav">
+            <div class="post-nav-item">
+                <a href="/2026/12/17/nx54-telnet-r013-keep/" rel="prev" title="H3C NX54 R013&#x2F;R014 固件永久保留 Telnet 开机自启指南（重启不失效）">
+                  <i class="fa fa-angle-left"></i> H3C NX54 R013/R014 固件永久保留 Telnet 开机自启指南（重启不失效）
+                </a>
+            </div>
+            <div class="post-nav-item">
+                <a href="/2026/12/29/nx54-telnet-r013-fix/" rel="next" title="H3C NX54 R013&#x2F;R014 Telnet 永久开启（续）：停服后通过恢复配置开启 99 端口">
+                  H3C NX54 R013/R014 Telnet 永久开启（续）：停服后通过恢复配置开启 99 端口 <i class="fa fa-angle-right"></i>
+                </a>
+            </div>
+          </div>
+    </footer>
+  </article>
+</div>
+
+
+
+
+
+
+</div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+
+  <div class="copyright">
+    &copy; 
+    <span itemprop="copyrightYear">2026</span>
+    <span class="with-love">
+      <i class="fa fa-heart"></i>
+    </span>
+    <span class="author" itemprop="copyrightHolder">lefo</span>
+  </div>
+  <div class="powered-by">由 <a href="https://hexo.io/" rel="noopener" target="_blank">Hexo</a> & <a href="https://theme-next.js.org/" rel="noopener" target="_blank">NexT.Gemini</a> 强力驱动
+  </div>
+
+    </div>
+  </footer>
+
+  
+  <div class="toggle sidebar-toggle" role="button">
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+  </div>
+  <div class="back-to-top" role="button" aria-label="返回顶部">
+    <i class="fa fa-arrow-up fa-lg"></i>
+    <span>0%</span>
+  </div>
+  <div class="reading-progress-bar"></div>
+
+<noscript>
+  <div class="noscript-warning">Theme NexT works best with JavaScript enabled</div>
+</noscript>
+
+</body>
+</html>
